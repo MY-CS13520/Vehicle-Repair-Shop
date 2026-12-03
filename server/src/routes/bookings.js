@@ -7,6 +7,7 @@ const Branch = require('../models/Branch')
 const { requireAuth, requireRole } = require('../middleware/auth')
 const { canAccessBranch } = require('../utils/branchAccess')
 const WorkOrder = require('../models/WorkOrder')
+const InventoryItem = require('../models/InventoryItem')
 
 const router = express.Router()
 
@@ -561,7 +562,7 @@ router.patch(
     requireRole('SuperAdmin', 'BranchManager', 'Staff'),
     async (req, res) => {
         try {
-            const { name, sku, quantity } = req.body
+            const { name, sku, quantity, inventoryItem } = req.body
             if (!name) {
                 return res.status(400).json({ message: 'name is required' })
             }
@@ -582,7 +583,8 @@ router.patch(
             workOrder.partsUsed.push({
                 name,
                 sku,
-                qunatity: quantity || 1,
+                quantity: quantity || 1,
+                inventoryItem: inventoryItem || null,
             })
             await workOrder.save()
             return res.status(200).json({ workOrder })
@@ -621,6 +623,30 @@ router.post(
         const allowed = WORK_ORDER_NEXT[workOrder.status] || []
         if (!allowed.includes('Completed')) {
           return res.status(400).json({ message: 'Illegal transition' })
+        }
+
+        for (const line of workOrder.partsUsed) {
+            const qty = line.quantity || 1
+            let stock = null
+            if (line.inventoryItem) {
+                stock = await InventoryItem.findById(line.inventoryItem)
+            } else if (line.sku) {
+                stock = await InventoryItem.findOne({
+                    sku: String(line.sku).toUpperCase(),
+                    branch: booking.branch,
+                })
+            }
+            if (!stock) {
+                return res.status(400).json({ message: 'Part not in inventory' })
+            }
+            if (String(stock.branch) !== String(booking.branch)) {
+                return res.status(400).json({ message: 'Part is not at this branch' })
+            }
+            if (stock.quantity < qty) {
+                return res.status(400).json({ message: 'Insufficient stock' })
+            }
+            stock.quantity -= qty
+            await stock.save()
         }
   
         workOrder.status = 'Completed'

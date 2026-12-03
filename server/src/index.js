@@ -13,6 +13,7 @@ const attendanceRoutes = require('./routes/attendance')
 const serviceRoutes = require('./routes/services')
 const vehicleRoutes = require('./routes/vehicles')
 const slotRoutes = require('./routes/slots')
+const inventoryRoutes = require('./routes/inventory')
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -29,6 +30,7 @@ app.use('/api/attendance', attendanceRoutes)
 app.use('/api/services', serviceRoutes)
 app.use('/api/vehicles', vehicleRoutes)
 app.use('/api/slots', slotRoutes)
+app.use('/api/inventory', inventoryRoutes)
 
 app.get('/', (_req, res) => {
   res.send('Vehicle Repair Shop API is running');
