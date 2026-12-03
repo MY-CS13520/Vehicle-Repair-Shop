@@ -1,0 +1,177 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
+import { API_BASE_URL } from '../config'
+
+const NEXT = {
+    Open: ['InProgress', 'Cancelled'],
+    InProgress: ['WaitingParts', 'Completed', 'Cancelled'],
+    WaitingParts: ['InProgress', 'Completed', 'Cancelled'],
+    Completed: [],
+    Cancelled: [],
+}
+
+function StaffJobDetailPage() {
+    const { id } = useParams()
+    const { token } = useAuth()
+    const [workOrder, setWorkOrder] = useState(null)
+    const [error, setError] = useState('')
+    const [loading, setLoading] = useState(true)
+    const [labourNotes, setLabourNotes] = useState('')
+    const [editingNotes, setEditingNotes] = useState(false)
+
+    async function load() {
+        setLoading(true)
+        setError('')
+        try {
+            const res= await fetch(`${API_BASE_URL}/api/bookings/${id}/work-order`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Failed to load job')
+                setWorkOrder(null)
+                return
+            }
+            setWorkOrder(data.workOrder)
+            setLabourNotes(data.workOrder.labourNotes || '')
+            setEditingNotes(false)
+        } catch (err) {
+            setError('Could not reach the server')
+            setWorkOrder(null)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        load()
+    }, [id, token])
+
+    async function handleStatus(status) {
+        setError('')
+        const isComplete = status === 'Completed'
+        const url = isComplete
+            ? `${API_BASE_URL}/api/bookings/${id}/work-order/complete`
+            : `${API_BASE_URL}/api/bookings/${id}/work-order/status`
+        
+        try {
+            const res =await fetch(url, {
+                method: isComplete ? 'POST' : 'PATCH',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: isComplete ? undefined : JSON.stringify({ status }),
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Update failed')
+                return
+            }
+            setWorkOrder(data.workOrder)
+        } catch (err) {
+            setError('Could not reach the server')
+        }
+    }
+
+    async function handleNotes(e) {
+        e.preventDefault()
+        setError('')
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/bookings/${id}/work-order/notes`, {
+                method: 'PATCH',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ labourNotes }),
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Save notes failed')
+                return
+            }
+            setWorkOrder(data.workOrder)
+            setLabourNotes(data.workOrder.labourNotes || '')
+            setEditingNotes(false)
+        } catch (err) {
+            setError('Could not reach the server')
+        }
+    }
+
+    if (loading) {
+        return (
+            <main>
+                <p>Loading...</p>
+            </main>
+        )
+    }
+
+    if (!workOrder) {
+        return (
+            <main>
+                <h1>Job</h1>
+                <p>{error || 'No work order'}</p>
+                <Link to="/staff/jobs">Back to jobs</Link>
+            </main>
+        )
+    }
+
+    const buttons = NEXT[workOrder.status] || []
+
+    return (
+        <main>
+        <h1>Job</h1>
+        <p>
+          <Link to="/staff/jobs">Back to jobs</Link>
+        </p>
+        <p>Status: {workOrder.status}</p>
+        <h2>Timeline</h2>
+        <ul>
+          {(workOrder.statusHistory || []).map((h, i) => (
+            <li key={i}>
+              {h.status} — {String(h.changedAt)}
+            </li>
+          ))}
+        </ul>
+        {buttons.map((s) => (
+          <button key={s} type="button" onClick={() => handleStatus(s)}>
+            {s}
+          </button>
+        ))}
+
+        <form onSubmit={handleNotes}>
+        <label htmlFor="labourNotes">Labour notes</label>
+        <textarea
+            id="labourNotes"
+            value={labourNotes}
+            readOnly={!editingNotes}
+            onChange={(e) => setLabourNotes(e.target.value)}
+        />
+        {editingNotes ? (
+          <>
+            <button type="submit">Save notes</button>
+            <button
+              type="button"
+              onClick={() => {
+                setLabourNotes(workOrder.labourNotes || '')
+                setEditingNotes(false)
+              }}
+            >
+              Cancel
+            </button>
+          </>
+        ) : (
+          <button type="button" onClick={() => setEditingNotes(true)}>
+            Modify
+          </button>
+        )}
+        </form>
+
+        {error ? <p>{error}</p> : null}
+      </main>        
+    )
+}
+
+export default StaffJobDetailPage

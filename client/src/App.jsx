@@ -25,6 +25,7 @@ import MyBookingsPage from './pages/MyBookingsPage'
 import BookingDetailPage from './pages/BookingDetailPage'
 import StaffJobsPage from './pages/StaffJobsPage'
 import AdminBookingsPage from './pages/AdminBookingsPage'
+import StaffJobDetailPage from './pages/StaffJobDetailPage'
 import './App.css'
 
 function App() {
@@ -129,6 +130,18 @@ function App() {
                   </RoleRoute>
                 </ProtectedRoute>
               }
+          />
+          <Route
+            path="/staff/jobs/:id"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['Staff']}>
+                  <AppShell>
+                    <StaffJobDetailPage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
           />
           <Route
             path="/manager"

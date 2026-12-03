@@ -79,6 +79,12 @@ function BookingDetailPage() {
         <Link to="/customer/bookings">Back to list</Link>
       </p>
       <p>Status: {tracking.status}</p>
+      <p>
+        Repair:{' '}
+        {tracking.timeline && tracking.timeline.length
+          ? tracking.timeline[tracking.timeline.length - 1].status
+          : tracking.status}
+      </p>
       <p>Start: {String(tracking.scheduledStart)}</p>
       <p>End: {String(tracking.scheduledEnd)}</p>
       <h2>Timeline</h2>
@@ -90,7 +96,7 @@ function BookingDetailPage() {
         ))}
       </ul>
       {error ? <p>{error}</p> : null}
-      {tracking.status !== 'Cancelled' ? (
+      {tracking.status === 'Pending' || tracking.status === 'Confirmed' ? (
         <button type="button" onClick={handleCancel}>
           Cancel booking
         </button>

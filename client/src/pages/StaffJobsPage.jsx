@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import { Link } from 'react-router-dom'
 
 function StaffJobsPage() {
     const { token } = useAuth()
@@ -50,6 +51,9 @@ function StaffJobsPage() {
                 <tr key={b._id}>
                   <td>{b.scheduledStart ? String(b.scheduledStart) : '—'}</td>
                   <td>{b.status}</td>
+                  <td>
+                    <Link to={`/staff/jobs/${b._id}`}>Open</Link>
+                  </td>
                 </tr>
               ))}
             </tbody>
