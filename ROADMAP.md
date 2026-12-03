@@ -489,7 +489,7 @@ Returns sanitized status timeline.
 **Verification:** All branch jobs visible; can reassign (reuse Milestone 7 assignment UI).
 
 ### Milestone 11 Exit Criteria
-- [ ] Staff and customer status loops work end-to-end in UI  
+- [x] Staff and customer status loops work end-to-end in UI  
 
 ---
 
@@ -518,7 +518,7 @@ When parts are used on a job, decrement branch inventory atomically as designed.
 **Verification:** Super Admin regional filter works; Manager cannot read other branches.
 
 ### Milestone 12 Exit Criteria
-- [ ] Branch inventory CRUD, alerts, and job deduction path verified  
+- [x] Branch inventory CRUD, alerts, and job deduction path verified  
 
 ---
 
@@ -542,7 +542,7 @@ When parts are used on a job, decrement branch inventory atomically as designed.
 **Verification:** Selecting a part on a job and completing updates stock on inventory page.
 
 ### Milestone 13 Exit Criteria
-- [ ] Manager can run daily stock ops entirely from UI  
+- [x] Manager can run daily stock ops entirely from UI  
 
 ---
 

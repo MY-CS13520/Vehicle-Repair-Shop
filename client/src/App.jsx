@@ -26,6 +26,7 @@ import BookingDetailPage from './pages/BookingDetailPage'
 import StaffJobsPage from './pages/StaffJobsPage'
 import AdminBookingsPage from './pages/AdminBookingsPage'
 import StaffJobDetailPage from './pages/StaffJobDetailPage'
+import InventoryPage from './pages/InventoryPage'
 import './App.css'
 
 function App() {
@@ -150,6 +151,18 @@ function App() {
                 <RoleRoute roles={['BranchManager']}>
                   <AppShell>
                     <ManagerHomePage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/manager/inventory"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['BranchManager']}>
+                  <AppShell>
+                    <InventoryPage />
                   </AppShell>
                 </RoleRoute>
               </ProtectedRoute>
@@ -318,6 +331,18 @@ function App() {
                 <RoleRoute roles={['SuperAdmin']}>
                   <AppShell>
                     <AdminBookingsPage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/inventory"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['SuperAdmin']}>
+                  <AppShell>
+                    <InventoryPage />
                   </AppShell>
                 </RoleRoute>
               </ProtectedRoute>

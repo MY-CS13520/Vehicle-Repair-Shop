@@ -19,6 +19,9 @@ function StaffJobDetailPage() {
     const [loading, setLoading] = useState(true)
     const [labourNotes, setLabourNotes] = useState('')
     const [editingNotes, setEditingNotes] = useState(false)
+    const [stock, setStock] = useState([])
+    const [partId, setPartId] = useState('')
+    const [partQty, setPartQty] = useState('1')
 
     async function load() {
         setLoading(true)
@@ -36,6 +39,16 @@ function StaffJobDetailPage() {
             setWorkOrder(data.workOrder)
             setLabourNotes(data.workOrder.labourNotes || '')
             setEditingNotes(false)
+
+            const invRes = await fetch(`${API_BASE_URL}/api/inventory`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const invData = await invRes.json().catch(() => ({}))
+            const list = invData.items || []
+            setStock(list)
+            if (!partId && list[0]) {
+                setPartId(list[0]._id)
+            }
         } catch (err) {
             setError('Could not reach the server')
             setWorkOrder(null)
@@ -95,6 +108,39 @@ function StaffJobDetailPage() {
             setWorkOrder(data.workOrder)
             setLabourNotes(data.workOrder.labourNotes || '')
             setEditingNotes(false)
+        } catch (err) {
+            setError('Could not reach the server')
+        }
+    }
+
+    async function handleAddPart(e) {
+        e.preventDefault()
+        setError('')
+        const item = stock.find((s) => String(s._id) === String(partId))
+        if (!item) {
+            setError('Select a part')
+            return
+        }
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/bookings/${id}/work-order/parts`, {
+                method: 'PATCH',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    name: item.name,
+                    sku: item.sku,
+                    quantity: Number(partQty) || 1,
+                    inventoryItem: item._id,
+                }),
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Add part failed')
+                return
+            }
+            setWorkOrder(data.workOrder)
         } catch (err) {
             setError('Could not reach the server')
         }
@@ -168,6 +214,40 @@ function StaffJobDetailPage() {
           </button>
         )}
         </form>
+
+        <h2>Parts</h2>
+        <ul>
+          {(workOrder.partsUsed || []).map((p, i) => (
+            <li key={i}>
+              {p.sku} {p.name} × {p.quantity || 1}
+            </li>
+          ))}
+        </ul>
+        {workOrder.status !== 'Completed' && workOrder.status !== 'Cancelled' ? (
+          <form onSubmit={handleAddPart}>
+            <label htmlFor="partId">Part</label>
+            <select
+              id="partId"
+              value={partId}
+              onChange={(e) => setPartId(e.target.value)}
+            >
+              {stock.map((s) => (
+                <option key={s._id} value={s._id}>
+                  {s.sku} — {s.name} (qty {s.quantity})
+                </option>
+              ))}
+            </select>
+            <label htmlFor="partQty">Qty</label>
+            <input
+              id="partQty"
+              type="number"
+              min="1"
+              value={partQty}
+              onChange={(e) => setPartQty(e.target.value)}
+            />
+            <button type="submit">Add part</button>
+          </form>
+        ) : null}
 
         {error ? <p>{error}</p> : null}
       </main>        

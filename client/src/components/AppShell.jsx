@@ -16,10 +16,10 @@ const NAV_BY_ROLE = {
     BranchManager: [
         { to: '/manager', label: 'Home' },
         { to: '/manager/branch', label: 'My Branch' },
-        { to: '/manager', label: 'Inventory' },
         { to: '/manager/staff', label: 'Branch Staff' },
         { to: '/manager/jobs', label: 'Jobs' },
         { to: '/manager/attendance', label: 'Attendance' },
+        { to: '/manager/inventory', label: 'Inventory' },
     ],
     SuperAdmin: [
         { to: '/admin', label: 'Home' },
@@ -29,6 +29,7 @@ const NAV_BY_ROLE = {
         { to: '/admin/staff', label: 'Staff' },
         { to: '/admin/attendance', label: 'Attendance' },
         { to: '/admin/bookings', label: 'Bookings' },
+        { to: '/admin/inventory', label: 'Inventory' },
     ],
 }
 

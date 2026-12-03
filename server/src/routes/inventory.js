@@ -59,11 +59,11 @@ router.post(
 router.get(
     '/',
     requireAuth,
-    requireRole('SuperAdmin', 'BranchManager'),
+    requireRole('SuperAdmin', 'BranchManager', 'Staff'),
     async (req, res) => {
         try {
             const filter = {}
-            if (req.user.role === 'BranchManager') {
+            if (req.user.role === 'BranchManager' || req.user.role === 'Staff') {
                 if (!req.user.branch) {
                     return res.status(200).json({ items: [] })
                 }
@@ -172,6 +172,42 @@ router.patch(
             }
             console.error(err)
             return res.status(500).json({ message: 'Server error' })
+        }
+    }
+)
+
+router.patch(
+    '/:id',
+    requireAuth,
+    requireRole('SuperAdmin', 'BranchManager'),
+    async (req, res) => {
+        try {
+            const item = await InventoryItem.findById(req.params.id)
+            if (!item) {
+                return res.status(404).json({ message: 'Item not found' })
+            }
+            if (!canAccessBranch(req.user, item.branch)) {
+                return res.status(403).json({ message: 'Forbidden' })
+            }
+
+            const { name, reorderThreshold, unitCost } = req.body
+            if (name !== undefined) {
+                item.name = name
+            }
+            if (reorderThreshold !== undefined) item.reorderThreshold = reorderThreshold
+            if (unitCost !== undefined) item.unitCost = unitCost
+
+            await item.save()
+            return res.status(200).json({ item })
+        } catch (err) {
+            if (err.name === 'ValidationError') {
+                return res.status(400).json({ message: 'Invalid item' })
+              }
+              if (err.name === 'CastError') {
+                return res.status(404).json({ message: 'Item not found' })
+              }
+              console.error(err)
+              return res.status(500).json({ message: 'Server error' })        
         }
     }
 )
