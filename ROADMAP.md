@@ -572,8 +572,8 @@ Update payment + invoice status on success/failure; verify webhook signature.
 **Verification:** Second checkout on already-paid invoice rejected.
 
 ### Milestone 14 Exit Criteria
-- [ ] Test-mode Stripe pay flow updates DB via webhook  
-- [ ] Invoices and payments queryable and scoped  
+- [] Test-mode Stripe pay flow updates DB via webhook  
+- [x] Invoices and payments queryable and scoped  
 
 ---
 

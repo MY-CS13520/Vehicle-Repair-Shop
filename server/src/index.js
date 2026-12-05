@@ -14,12 +14,21 @@ const serviceRoutes = require('./routes/services')
 const vehicleRoutes = require('./routes/vehicles')
 const slotRoutes = require('./routes/slots')
 const inventoryRoutes = require('./routes/inventory')
+const invoiceRoutes = require('./routes/invoices')
+const stripeWebhookRoutes = require('./routes/stripeWebhook')
+const paymentRoutes = require('./routes/payments')
+
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
 app.use(cors({ origin: CLIENT_URL }));
+app.use(
+  '/api/webhooks/stripe',
+  express.raw({ type: 'application/json' }),
+  stripeWebhookRoutes
+)
 app.use(express.json());
 app.use('/api/auth', authRoutes)
 app.use('/api', meRoutes)
@@ -31,6 +40,9 @@ app.use('/api/services', serviceRoutes)
 app.use('/api/vehicles', vehicleRoutes)
 app.use('/api/slots', slotRoutes)
 app.use('/api/inventory', inventoryRoutes)
+app.use('/api/invoices', invoiceRoutes)
+app.use('/api/payments', paymentRoutes)
+
 
 app.get('/', (_req, res) => {
   res.send('Vehicle Repair Shop API is running');
