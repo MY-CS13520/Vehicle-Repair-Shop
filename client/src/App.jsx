@@ -27,6 +27,10 @@ import StaffJobsPage from './pages/StaffJobsPage'
 import AdminBookingsPage from './pages/AdminBookingsPage'
 import StaffJobDetailPage from './pages/StaffJobDetailPage'
 import InventoryPage from './pages/InventoryPage'
+import InvoiceListPage from './pages/InvoiceListPage'
+import InvoiceDetailPage from './pages/InvoiceDetailPage'
+import PaySuccessPage from './pages/PaySuccessPage'
+import PayCancelPage from './pages/PayCancelPage'
 import './App.css'
 
 function App() {
@@ -44,6 +48,54 @@ function App() {
                  <AppShell>
                   <CustomerHomePage /> 
                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/invoices/:id"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['Customer']}>
+                  <AppShell>
+                    <InvoiceDetailPage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/invoices"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['Customer']}>
+                  <AppShell>
+                    <InvoiceListPage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pay/success"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['Customer']}>
+                  <AppShell>
+                    <PaySuccessPage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pay/cancel"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['Customer']}>
+                  <AppShell>
+                    <PayCancelPage />
+                  </AppShell>
                 </RoleRoute>
               </ProtectedRoute>
             }
@@ -163,6 +215,18 @@ function App() {
                 <RoleRoute roles={['BranchManager']}>
                   <AppShell>
                     <InventoryPage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/manager/invoices"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['BranchManager']}>
+                  <AppShell>
+                    <InvoiceListPage />
                   </AppShell>
                 </RoleRoute>
               </ProtectedRoute>
@@ -295,6 +359,18 @@ function App() {
                 <RoleRoute roles={['SuperAdmin']}>
                   <AppShell>
                     <StaffDirectoryPage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/invoices"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['SuperAdmin']}>
+                  <AppShell>
+                    <InvoiceListPage />
                   </AppShell>
                 </RoleRoute>
               </ProtectedRoute>

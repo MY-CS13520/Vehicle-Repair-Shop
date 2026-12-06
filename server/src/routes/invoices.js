@@ -8,6 +8,7 @@ const { requireAuth, requireRole } = require('../middleware/auth')
 const { canAccessBranch } = require('../utils/branchAccess')
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
 const Payment = require('../models/Payment')
+const Branch = require('../models/Branch')
 
 const router = express.Router()
 
@@ -97,6 +98,38 @@ router.post(
         }
     }
 ) 
+
+router.get(
+    '/',
+    requireAuth,
+    requireRole('Customer', 'BranchManager', 'SuperAdmin'),
+    async (req, res) => {
+        try {
+            const filter = {}
+            if (req.user.role === 'Customer') {
+                filter.customer = req.user._id
+            } else if (req.user.role === 'BranchManager') {
+                if (!req.user.branch) {
+                    return res.status(200).json({ invoices: [] })
+                }
+                filter.branch = req.user.branch
+            } else if (req.query.branch) {
+                filter.branch = req.query.branch
+            } else if (req.query.region) {
+                const branches = await Branch.find({
+                    region: String(req.query.region).trim(),
+                }).select('_id')
+                filter.branch = { $in: branches.map((b) => b._id) }
+            }
+
+            const invoices = await Invoice.find(filter).sort({ createdAt: -1 })
+            return res.status(200).json({ invoices })
+        } catch (err) {
+            console.error(err)
+            return res.status(500).json({ message: 'Server error' })
+        }
+    }
+)
 
 router.get(
     '/:id',
