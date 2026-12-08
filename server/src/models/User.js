@@ -28,6 +28,16 @@ const userSchema = new mongoose.Schema(
             type: [String],
             default: [],
         },
+        hourlyRate: {
+            type: Number,
+            min: 0,
+            default: 0,
+        },
+        commissionRate: {
+            type: Number,
+            min: 0,
+            default: 0,
+        },
         role:{
             type: String,
             enum: ROLES,

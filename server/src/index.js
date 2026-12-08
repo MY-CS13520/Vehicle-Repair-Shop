@@ -17,6 +17,7 @@ const inventoryRoutes = require('./routes/inventory')
 const invoiceRoutes = require('./routes/invoices')
 const stripeWebhookRoutes = require('./routes/stripeWebhook')
 const paymentRoutes = require('./routes/payments')
+const payrollRoutes = require('./routes/payroll')
 
 
 const app = express();
@@ -42,6 +43,7 @@ app.use('/api/slots', slotRoutes)
 app.use('/api/inventory', inventoryRoutes)
 app.use('/api/invoices', invoiceRoutes)
 app.use('/api/payments', paymentRoutes)
+app.use('/api/payroll', payrollRoutes)
 
 
 app.get('/', (_req, res) => {

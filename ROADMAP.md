@@ -624,7 +624,7 @@ Manager (branch) / Super Admin (all) generates draft.
 **Verification:** Staff sees own slips only.
 
 ### Milestone 16 Exit Criteria
-- [ ] Draft → Approve → Paid lifecycle works with correct scoping  
+- [x] Draft → Approve → Paid lifecycle works with correct scoping  
 
 ---
 

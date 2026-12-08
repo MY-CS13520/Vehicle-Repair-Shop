@@ -156,7 +156,9 @@ router.patch('/:id', requireAuth, requireRole('SuperAdmin', 'BranchManager'), as
             return res.status(403).json({ message: 'Forbidden' })
         }
 
-        const { phone, skills, isActive, name } = req.body
+        const { phone, skills, isActive, name, hourlyRate, commissionRate } = req.body
+        if (hourlyRate !== undefined) staff.hourlyRate = hourlyRate
+        if (commissionRate !== undefined) staff.commissionRate = commissionRate
         if (phone !== undefined) staff.phone = phone
         if (skills !== undefined) staff.skills = skills
         if (isActive !== undefined) staff.isActive = isActive

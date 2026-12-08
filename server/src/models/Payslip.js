@@ -1,5 +1,5 @@
 const mongoose = require('mongoose')
-const PAYSLIP_STATUS = ['Draft', 'Approved', 'Rejected']
+const PAYSLIP_STATUS = ['Draft', 'Approved', 'Rejected', 'Paid']
 
 const payslipSchema = new mongoose.Schema(
     {
@@ -9,7 +9,7 @@ const payslipSchema = new mongoose.Schema(
             required: true,
         },
         branch: {
-            type: mongoose.Types.ObjectId,
+            type: mongoose.Schema.Types.ObjectId,
             ref: 'Branch',
             required: true,
         },
@@ -39,7 +39,7 @@ const payslipSchema = new mongoose.Schema(
         status: {
             type: String,
             enum: PAYSLIP_STATUS,
-            DEFAULT: 'draft',
+            default: 'Draft',
         },
     },
     {timestamps: true}
