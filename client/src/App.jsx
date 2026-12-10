@@ -31,6 +31,8 @@ import InvoiceListPage from './pages/InvoiceListPage'
 import InvoiceDetailPage from './pages/InvoiceDetailPage'
 import PaySuccessPage from './pages/PaySuccessPage'
 import PayCancelPage from './pages/PayCancelPage'
+import PayrollPage from './pages/PayrollPage'
+import MyPayslipsPage from './pages/MyPayslipsPage'
 import './App.css'
 
 function App() {
@@ -197,6 +199,18 @@ function App() {
             }
           />
           <Route
+            path="/staff/payslips"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['Staff']}>
+                  <AppShell>
+                    <MyPayslipsPage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />          
+          <Route
             path="/manager"
             element={
               <ProtectedRoute>
@@ -316,6 +330,30 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/manager/payroll"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['BranchManager']}>
+                  <AppShell>
+                    <PayrollPage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/payroll"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['SuperAdmin']}>
+                  <AppShell>
+                    <PayrollPage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          /> 
           <Route
             path="/admin/attendance"
             element={

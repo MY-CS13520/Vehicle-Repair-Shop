@@ -648,7 +648,7 @@ Manager (branch) / Super Admin (all) generates draft.
 **Verification:** Region filter changes totals/lists correctly.
 
 ### Milestone 17 Exit Criteria
-- [ ] Payroll operable from UI for Manager and Super Admin; staff read path works  
+- [x] Payroll operable from UI for Manager and Super Admin; staff read path works  
 
 ---
 

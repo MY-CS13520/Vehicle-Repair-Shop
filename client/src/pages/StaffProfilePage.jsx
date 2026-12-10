@@ -18,6 +18,8 @@ function StaffProfilePage() {
     const isAdmin = user?.role === 'SuperAdmin'
     const [branch, setBranch] = useState('')
     const [branches, setBranches] = useState([])
+    const [hourlyRate, setHourlyRate] = useState('0')
+    const [commissionRate, setCommissionRate] = useState('0')
 
     useEffect(() => {
         async function load() {
@@ -36,6 +38,8 @@ function StaffProfilePage() {
                 setSkills((u.skills || []).join(', '))
                 setIsActive(u.isActive !== false)
                 setBranch(u.branch ? String(u.branch) : '')
+                setHourlyRate(String(u.hourlyRate ?? 0))
+                setCommissionRate(String(u.commissionRate ?? 0))
 
             } catch (err) {
                 setError('Could not reach the server')
@@ -90,6 +94,8 @@ function StaffProfilePage() {
                         .split(',')
                         .map((s) => s.trim())
                         .filter(Boolean),
+                    hourlyRate: Number(hourlyRate),
+                    commissionRate: Number(commissionRate),
                     isActive,
                 }),
             })
@@ -166,6 +172,29 @@ function StaffProfilePage() {
                   </select>
                 </div>
               ) : null}
+
+              <div>
+                <label htmlFor="hourlyRate">Hourly rate</label>
+                <input
+                  id="hourlyRate"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={hourlyRate}
+                  onChange={(e) => setHourlyRate(e.target.value)}
+                />
+              </div>
+              <div>
+                <label htmlFor="commissionRate">Commission rate</label>
+                <input
+                  id="commissionRate"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={commissionRate}
+                  onChange={(e) => setCommissionRate(e.target.value)}
+                />
+              </div>
             {error ? <p>{error}</p> : null}
             <button type="submit" disabled={loading}>
               {loading ? 'Saving...' : 'Save'}
