@@ -33,7 +33,11 @@ import PaySuccessPage from './pages/PaySuccessPage'
 import PayCancelPage from './pages/PayCancelPage'
 import PayrollPage from './pages/PayrollPage'
 import MyPayslipsPage from './pages/MyPayslipsPage'
+import MyFeedbackPage from './pages/MyFeedbackPage'
+import BranchFeedbackPage from './pages/BranchFeedbackPage'
+import AdminFeedbackPage from './pages/AdminFeedbackPage'
 import './App.css'
+
 
 function App() {
   return (
@@ -54,6 +58,18 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/customer/feedback"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['Customer']}>
+                 <AppShell>
+                  <MyFeedbackPage /> 
+                 </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />          
           <Route
             path="/customer/invoices/:id"
             element={
@@ -343,6 +359,18 @@ function App() {
             }
           />
           <Route
+            path="/manager/feedback"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['BranchManager']}>
+                  <AppShell>
+                    <BranchFeedbackPage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />          
+          <Route
             path="/admin/payroll"
             element={
               <ProtectedRoute>
@@ -354,6 +382,18 @@ function App() {
               </ProtectedRoute>
             }
           /> 
+          <Route
+            path="/admin/feedback"
+            element={
+              <ProtectedRoute>
+                <RoleRoute roles={['SuperAdmin']}>
+                  <AppShell>
+                    <AdminFeedbackPage />
+                  </AppShell>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />           
           <Route
             path="/admin/attendance"
             element={

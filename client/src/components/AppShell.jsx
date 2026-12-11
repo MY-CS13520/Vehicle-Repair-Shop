@@ -9,6 +9,7 @@ const NAV_BY_ROLE = {
         { to: '/customer/vehicles', label: 'Vehicles' },
         { to: '/customer/book', label: 'Book' },
         { to: '/customer/invoices', label: 'Invoices' },
+        { to: '/customer/feedback', label: 'My Feedback' },
     ],
     Staff: [
         { to: '/staff', label: 'Home' },
@@ -24,6 +25,7 @@ const NAV_BY_ROLE = {
         { to: '/manager/inventory', label: 'Inventory' },
         { to: '/manager/invoices', label: 'Invoices' },
         { to: '/manager/payroll', label: 'Payroll' },
+        { to: '/manager/feedback', label: 'Ratings' },
     ],
     SuperAdmin: [
         { to: '/admin', label: 'Home' },
@@ -35,6 +37,7 @@ const NAV_BY_ROLE = {
         { to: '/admin/bookings', label: 'Bookings' },
         { to: '/admin/inventory', label: 'Inventory' },
         { to: '/admin/invoices', label: 'Invoices' },
+        { to: '/admin/feedback', label: 'Ratings' },
     ],
 }
 
