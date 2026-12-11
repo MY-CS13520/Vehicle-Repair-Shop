@@ -18,6 +18,7 @@ const invoiceRoutes = require('./routes/invoices')
 const stripeWebhookRoutes = require('./routes/stripeWebhook')
 const paymentRoutes = require('./routes/payments')
 const payrollRoutes = require('./routes/payroll')
+const feedbackRoutes = require('./routes/feedback')
 
 
 const app = express();
@@ -44,7 +45,7 @@ app.use('/api/inventory', inventoryRoutes)
 app.use('/api/invoices', invoiceRoutes)
 app.use('/api/payments', paymentRoutes)
 app.use('/api/payroll', payrollRoutes)
-
+app.use('/api/feedback', feedbackRoutes)
 
 app.get('/', (_req, res) => {
   res.send('Vehicle Repair Shop API is running');

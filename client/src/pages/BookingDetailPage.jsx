@@ -10,6 +10,10 @@ function BookingDetailPage() {
   const [tracking, setTracking] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [mine, setMine] = useState([])
+  const [score, setScore] = useState('5')
+  const [comment, setComment] = useState('')
+  const [saving, setSaving] = useState(false)  
 
   useEffect(() => {
     async function load() {
@@ -26,6 +30,12 @@ function BookingDetailPage() {
           return
         }
         setTracking(data.tracking)
+
+        const fbRes = await fetch(`${API_BASE_URL}/api/feedback`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        const fbData = await fbRes.json().catch(() => ({}))
+        setMine(fbData.feedback || [])        
       } catch (err) {
         setError('Could not reach server')
         setTracking(null)
@@ -51,6 +61,36 @@ function BookingDetailPage() {
       navigate('/customer/bookings', { replace: true })
     } catch (err) {
       setError('Could not reach server')
+    }
+  }
+
+  async function handleRate(e) {
+    e.preventDefault()
+    setError('')
+    setSaving(true) 
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/feedback`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          booking: id,
+          score: Number(score),
+          comment,
+        }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setError(data.message || 'Submit failed')
+        return
+      }
+      setMine((prev) => [data.feedback, ...prev])
+    } catch (err) {
+      setError('Could not reach the server')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -101,6 +141,37 @@ function BookingDetailPage() {
           Cancel booking
         </button>
       ) : null}
+      {tracking.status === 'Completed' ? (
+        mine.some((f) => String(f.booking) === String(id)) ? (
+          <p>
+            Your rating:{' '}
+            {mine.find((f) => String(f.booking) === String(id)).score}/5
+          </p>
+        ) : (
+          <form onSubmit={handleRate}>
+            <h2>Rate your service</h2>
+            <label htmlFor="score">Score</label>
+            <input
+              id="score"
+              type="number"
+              min="1"
+              max="5"
+              value={score}
+              onChange={(e) => setScore(e.target.value)}
+              required
+            />
+            <label htmlFor="comment">Comment</label>
+            <input
+              id="comment"
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+            />
+            <button type="submit" disabled={saving}>
+              {saving ? 'Sending...' : 'Submit rating'}
+            </button>
+          </form>
+        )
+      ) : null}      
     </main>
   )
 }
