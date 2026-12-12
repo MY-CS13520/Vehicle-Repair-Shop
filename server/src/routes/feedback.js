@@ -1,6 +1,7 @@
 const express = require('express')
 const Feedback = require('../models/Feedback')
 const Booking = require('../models/Booking')
+const Branch = require('../models/Branch')
 const { requireAuth, requireRole } = require('../middleware/auth')
 
 const router = express.Router()
@@ -107,6 +108,11 @@ router.get(
                 filter.branch = req.user.branch
             } else if (req.query.branch) {
                 filter.branch = req.query.branch
+            } else if (req.query.region) {
+                const branches = await Branch.find({
+                    region: String(req.query.region).trim(),
+                }).select('_id')
+                filter.branch = { $in: branches.map((b) => b._id) }
             }
             if (req.query.staff) {
                 filter.staff = req.query.staff

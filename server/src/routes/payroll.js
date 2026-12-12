@@ -82,11 +82,6 @@ router.post(
             }
             if (!staff.branch) {
                 return res.status(400).json({ message: 'Staff has no branch' })
-            }  else if (req.query.region) {
-                const branches = await Branch.find({
-                    region: String(req.query.region).trim(),
-                }).select('_id')
-                filter.branch = { $in: branches.map((b) => b._id) }
             }
             if (!canAccessBranch(req.user, staff.branch)) {
                 return res.status(403).json({ message: 'Forbidden' })

@@ -92,7 +92,7 @@ router.patch('/:id/branch', requireAuth, requireRole('SuperAdmin'), async (req, 
     try {
         const { branch } = req.body
         if (!branch) {
-            return res.json(400).json({ message: 'branch is required' })
+            return res.status(400).json({ message: 'branch is required' })
         }
 
         const staff = await User.findById(req.params.id)

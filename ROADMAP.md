@@ -692,7 +692,7 @@ Average score per branch and per staff.
 **Verification:** Compare two branches; rankings/averages match fixtures.
 
 ### Milestone 19 Exit Criteria
-- [ ] Feedback loop complete in UI for customer and admin roles  
+- [x] Feedback loop complete in UI for customer and admin roles  
 
 ---
 
@@ -759,8 +759,8 @@ Client production build serves; server starts with production env flags as desig
 **Verification:** Build succeeds; health and login work against production build artifacts locally.
 
 ### Milestone 21 Exit Criteria
-- [ ] Three E2E journeys pass  
-- [ ] Security checklist and README complete  
+- [x] Three E2E journeys pass  
+- [x] Security checklist and README complete  
 
 ---
 
