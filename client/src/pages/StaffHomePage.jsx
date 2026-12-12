@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import { Link } from 'react-router-dom'
 
 function StaffHomePage() {
   const { token } = useAuth()
   const [onShift, setOnShift] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [jobs, setJobs] = useState([])
 
   async function load() {
     setLoading(true)
@@ -20,9 +22,18 @@ function StaffHomePage() {
         setError(data.message || 'Failed to load shift')
         return
       }
+      const jobRes = await fetch(`${API_BASE_URL}/api/bookings`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const jobData = await jobRes.json().catch(() => ({}))
+      if (!jobRes.ok) {
+        setError(jobData.message || 'Failed to load jobs')
+        return
+      }
+      setJobs(jobData.bookings || [])      
       setOnShift(Boolean(data.attendance))
     } catch (err) {
-      setError('Could not reach server')
+      setError('Could not reach the server')
     } finally {
       setLoading(false)
     }
@@ -44,12 +55,18 @@ function StaffHomePage() {
         setError(data.message || 'Clock failed')
         return
       }
+    
       setOnShift(path === 'clock-in')
     } catch (err) {
-      setError('Could not reach server')
+      setError('Could not reach the server')
     }
   }
 
+  const today = new Date().toDateString()
+  const todaysJobs = jobs.filter((b) => {
+    if (b.status === 'Cancelled' || b.status === 'Completed') return false
+    return b.scheduledStart && new Date(b.scheduledStart).toDateString() === today
+  })  
   return (
     <main>
       <h1>Staff Home</h1>
@@ -71,6 +88,11 @@ function StaffHomePage() {
       >
         Clock out
       </button>
+      <h2>Today's jobs ({todaysJobs.length})</h2>
+      <p>
+        <Link to="/staff/jobs">My Jobs</Link>
+      </p>
+      <p>Notices: none</p>      
     </main>
   )
 }

@@ -52,7 +52,12 @@ function MyBookingsPage() {
               </tr>
             </thead>
             <tbody>
-              {bookings.map((b) => (
+              {bookings.length === 0 ? (
+                <tr>
+                  <td colSpan={3}>None</td>
+                </tr>
+              ) : (
+              bookings.map((b) => (
                 <tr key={b._id}>
                   <td>{b.scheduledStart ? String(b.scheduledStart) : '—'}</td>
                   <td>{b.status}</td>
@@ -60,7 +65,8 @@ function MyBookingsPage() {
                     <Link to={`/customer/bookings/${b._id}`}>View</Link>
                   </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         ) : null}

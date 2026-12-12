@@ -50,7 +50,12 @@ function ManagerJobsPage() {
               </tr>
             </thead>
             <tbody>
-              {bookings.map((b) => (
+              {bookings.length === 0 ? (
+                <tr>
+                  <td colSpan={4}>None</td>
+                </tr>
+              ) : (
+              bookings.map((b) => (
                 <tr key={b._id}>
                   <td>{b.scheduledStart ? String(b.scheduledStart) : '—'}</td>
                   <td>{b.status}</td>
@@ -59,7 +64,8 @@ function ManagerJobsPage() {
                     <Link to={`/manager/jobs/${b._id}`}>Assign</Link>
                   </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         ) : null}

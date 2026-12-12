@@ -118,7 +118,12 @@ function InvoiceListPage() {
               </tr>
             </thead>
             <tbody>
-              {shown.map((inv) => (
+              {shown.length === 0 ? (
+                <tr>
+                  <td colSpan={3}>None</td>
+                </tr>
+              ) : (
+              shown.map((inv) => (
                 <tr key={inv._id}>
                   <td>{inv.total}</td>
                   <td>{inv.status}</td>
@@ -128,7 +133,8 @@ function InvoiceListPage() {
                     ) : null}
                   </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         ) : null}

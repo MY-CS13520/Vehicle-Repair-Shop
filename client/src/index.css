@@ -109,3 +109,33 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+header,
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  align-items: center;  
+}
+
+main {
+  padding: 0 12px 24px;
+  overflow-x: auto;
+  text-align: left;
+}
+
+form {
+  max-width: 100%;
+}
+
+input,
+select,
+button {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+table {
+  width: 100%;
+  max-width: 100%;
+}
