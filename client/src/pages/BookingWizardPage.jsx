@@ -4,6 +4,14 @@ import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import useRealtime from '../realtime/useRealtime'
 
+function todayYmd() {
+    const d = new Date()
+    const y = d.getFullYear()
+    const m = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    return `${y}-${m}-${day}`
+}
+
 function BookingWizardPage() {
     const { token} = useAuth()
     const navigate = useNavigate()
@@ -18,6 +26,8 @@ function BookingWizardPage() {
     const [start, setStart] = useState('')
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
+    const [slotsReady, setSlotsReady] = useState(false)
+    const minDate = todayYmd()
     
     async function loadOptions() {
         try {
@@ -46,6 +56,7 @@ function BookingWizardPage() {
     async function loadSlots() {
         setSlots([])
         setStart('')
+        setSlotsReady(false)
         if (!branch || !service || !date) return
         try {
             const q = `branch=${branch}&date=${date}&service=${service}`
@@ -59,6 +70,7 @@ function BookingWizardPage() {
             }
             setError('')
             setSlots(data.slots || [])
+            setSlotsReady(true)
         } catch (err) {
             setError('Could not reach the server')
         }
@@ -158,6 +170,7 @@ function BookingWizardPage() {
             <input
               id="date"
               type="date"
+              min={minDate}
               value={date}
               onChange={(e) => setDate(e.target.value)}
               required
@@ -169,15 +182,19 @@ function BookingWizardPage() {
               id="start"
               value={start}
               onChange={(e) => setStart(e.target.value)}
-              required
+              required={slots.length > 0}
+              disabled={slotsReady && slots.length === 0}
             >
               <option value="">Select slot</option>
               {slots.map((s) => (
                 <option key={s.start} value={s.start}>
-                  {String(s.start)}
+                  {new Date(s.start).toLocaleString()}
                 </option>
               ))}
             </select>
+            {slotsReady && slots.length === 0 ? (
+              <p>No slots left for this date</p>
+            ) : null}
           </div>
           {error ? <p>{error}</p> : null}
           <button type="submit" disabled={loading}>

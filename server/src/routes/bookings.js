@@ -64,6 +64,9 @@ router.post('/', requireAuth, requireRole('Customer'), async (req, res) => {
         if (Number.isNaN(scheduledStart.getTime())) {
         return res.status(400).json({ message: 'Invalid start' })
         }
+        if (scheduledStart.getTime() <= Date.now()) {
+            return res.status(400).json({ message: 'Slot has passed' })
+        }
         const scheduledEnd = new Date(
             scheduledStart.getTime() + serviceDoc.estimatedDurationMinutes * 60000
         )
@@ -357,6 +360,9 @@ async (req, res) => {
         const scheduledStart = new Date(start)
         if (Number.isNaN(scheduledStart.getTime())) {
             return res.status(400).json({ message: 'Invalid start' })
+        }
+        if (scheduledStart.getTime() <= Date.now()) {
+            return res.status(400).json({ message: 'Slot has passed' })
         }
         const durationMS = booking.scheduledEnd - booking.scheduledStart
         const scheduledEnd = new Date(scheduledStart.getTime() + durationMS)

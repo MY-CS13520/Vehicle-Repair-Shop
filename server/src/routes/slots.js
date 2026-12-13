@@ -55,7 +55,7 @@ router.get('/', requireAuth, async (req, res) => {
             const taken = existing.some((b) =>
             overlaps(start, end, b.scheduledStart, b.scheduledEnd))
 
-            if (!taken) {
+            if (!taken && start.getTime() > Date.now()) {
                 slots.push({ start, end })
             }
             cursor = end
