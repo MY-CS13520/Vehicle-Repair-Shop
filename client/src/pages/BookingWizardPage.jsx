@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function BookingWizardPage() {
     const { token} = useAuth()
@@ -18,56 +19,61 @@ function BookingWizardPage() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
     
-    useEffect(() => {
-        async function loadOptions() {
-            try {
-                const headers = { Authorization: `Bearer ${token}`}
-                const [bRes, sRes, vRes] = await Promise.all([
-                    fetch(`${API_BASE_URL}/api/branches`, { headers }),
-                    fetch(`${API_BASE_URL}/api/services`, { headers }),
-                    fetch(`${API_BASE_URL}/api/vehicles`, { headers }),         
-                ])
-                const bData = await bRes.json().catch(() => ({}))
-                const sData = await sRes.json().catch(() => ({}))
-                const vData = await vRes.json().catch(() => ({}))
+    async function loadOptions() {
+        try {
+            const headers = { Authorization: `Bearer ${token}` }
+            const [bRes, sRes, vRes] = await Promise.all([
+                fetch(`${API_BASE_URL}/api/branches`, { headers }),
+                fetch(`${API_BASE_URL}/api/services`, { headers }),
+                fetch(`${API_BASE_URL}/api/vehicles`, { headers }),
+            ])
+            const bData = await bRes.json().catch(() => ({}))
+            const sData = await sRes.json().catch(() => ({}))
+            const vData = await vRes.json().catch(() => ({}))
 
-                if (!bRes.ok || !sRes.ok || !vRes.ok) {
-                    setError('Failed to load booking options')
-                    return
-                }
-                setBranches(bData.branches || [])
-                setServices(sData.services || [])
-                setVehicles(vData.vehicles || [])
-            } catch (err) {
-                setError('Could not reach server')
+            if (!bRes.ok || !sRes.ok || !vRes.ok) {
+                setError('Failed to load booking options')
+                return
             }
+            setBranches(bData.branches || [])
+            setServices(sData.services || [])
+            setVehicles(vData.vehicles || [])
+        } catch (err) {
+            setError('Could not reach server')
         }
+    }
+
+    async function loadSlots() {
+        setSlots([])
+        setStart('')
+        if (!branch || !service || !date) return
+        try {
+            const q = `branch=${branch}&date=${date}&service=${service}`
+            const res = await fetch(`${API_BASE_URL}/api/slots?${q}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Failed to load slots')
+                return
+            }
+            setError('')
+            setSlots(data.slots || [])
+        } catch (err) {
+            setError('Could not reach the server')
+        }
+    }
+
+    useEffect(() => {
         loadOptions()
     }, [token])
 
     useEffect(() => {
-        async function loadSlots() {
-            setSlots([])
-            setStart('')
-            if (!branch || !service || !date) return
-            try {
-                const q = `branch=${branch}&date=${date}&service=${service}`
-                const res = await fetch (`${API_BASE_URL}/api/slots?${q}`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                })
-                const data = await res.json().catch(() => ({}))
-                if (!res.ok) {
-                    setError(data.message ||'Failed to load slots')
-                    return
-                }
-                setError('')
-                setSlots(data.slots || [])
-            } catch (err) {
-                setError('Could not reach the server')
-            }
-        }
         loadSlots()
     }, [token, branch, service, date])
+
+    useRealtime(['branch.changed', 'service.changed', 'vehicle.changed'], loadOptions)
+    useRealtime(['booking.changed'], loadSlots)
 
     async function handleSubmit(e) {
         e.preventDefault()
