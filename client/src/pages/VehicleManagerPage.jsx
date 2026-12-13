@@ -93,8 +93,9 @@ function VehicleManagerPage(){
     }
 
     return (
-        <main>
+        <main className="jobs-board">
         <h1>My vehicles</h1>
+        <div className="jobs-lane">
         <form onSubmit={handleAdd}>
           <div>
             <label htmlFor="make">Make</label>
@@ -135,7 +136,7 @@ function VehicleManagerPage(){
           </div>
           <button type="submit">Add</button>
         </form>
-        {error ? <p>{error}</p> : null}
+        {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
         {loading ? <p>Loading...</p> : null}
         {!loading ? (
           <table>
@@ -165,6 +166,7 @@ function VehicleManagerPage(){
             </tbody>
           </table>
         ) : null}
+        </div>
       </main>       
     )
 }

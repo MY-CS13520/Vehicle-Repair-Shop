@@ -73,7 +73,7 @@ function InvoiceDetailPage() {
         return (
           <main>
             <h1>Invoice</h1>
-            <p>{error || 'Not found'}</p>
+            <p className="shop-stamp text-stamp-red">{error || 'Not found'}</p>
             <Link to="/customer/invoices">Back to list</Link>
           </main>        
         )
@@ -87,8 +87,13 @@ function InvoiceDetailPage() {
         <p>
           <Link to="/customer/invoices">Back to list</Link>
         </p>
-        {error ? <p>{error}</p> : null}
-        <p>Status: {invoice.status}</p>
+        {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
+        <p>
+          Status:{' '}
+          <span className={invoice.status === 'Unpaid' ? 'status-lamp is-lit' : undefined}>
+            {invoice.status}
+          </span>
+        </p>
         <p>Total: {invoice.total}</p>
         {invoice.status === 'Unpaid' ? (
         <p>

@@ -42,8 +42,9 @@ function AttendanceReportPage() {
 
     useRealtime(['attendance.changed'], load)
     return (
-        <main>
+        <main className="jobs-board">
           <h1>Attendance</h1>
+          <div className="jobs-lane">
           <div>
             <label htmlFor="from">From</label>
             <input
@@ -61,7 +62,7 @@ function AttendanceReportPage() {
             />
           </div>
           {loading ? <p>Loading...</p> : null}
-          {error ? <p>{error}</p> : null}
+          {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
           {!loading && !error ? (
             <p>{rows.length} record(s)</p>
           ) : null}
@@ -81,12 +82,19 @@ function AttendanceReportPage() {
                     <td>{r.date ? String(r.date).slice(0, 10) : '—'}</td>
                     <td>{r.staff ? String(r.staff) : '—'}</td>
                     <td>{r.clockIn ? String(r.clockIn) : '—'}</td>
-                    <td>{r.clockOut ? String(r.clockOut) : 'open'}</td>
+                    <td>
+                      {r.clockOut ? (
+                        String(r.clockOut)
+                      ) : (
+                        <span className="status-lamp is-lit">open</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           ) : null}
+          </div>
         </main>
       )
 }

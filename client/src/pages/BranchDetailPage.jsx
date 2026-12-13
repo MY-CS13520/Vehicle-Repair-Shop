@@ -50,7 +50,7 @@ function BranchDetailPage() {
     if (error || !branch) {
         return (
             <main>
-                <p>{error || 'Branch not found'}</p>
+                <p className="shop-stamp text-stamp-red">{error || 'Branch not found'}</p>
                 <Link to="/admin/branches">Back to List</Link>
             </main>
         )

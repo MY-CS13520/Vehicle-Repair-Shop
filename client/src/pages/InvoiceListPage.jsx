@@ -63,8 +63,9 @@ function InvoiceListPage() {
     })
 
     return (
-        <main>
+        <main className="jobs-board">
         <h1>Invoices</h1>
+        <div className="jobs-lane">
         {isAdmin ? (
           <div>
             <label htmlFor="region">Region</label>
@@ -110,7 +111,7 @@ function InvoiceListPage() {
           </button>
         </p>
         {loading ? <p>Loading...</p> : null}
-        {error ? <p>{error}</p> : null}
+        {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
         {!loading && !error ? (
           <table>
             <thead>
@@ -129,7 +130,13 @@ function InvoiceListPage() {
               shown.map((inv) => (
                 <tr key={inv._id}>
                   <td>{inv.total}</td>
-                  <td>{inv.status}</td>
+                  <td>
+                    <span
+                      className={inv.status === 'Unpaid' ? 'status-lamp is-lit' : undefined}
+                    >
+                      {inv.status}
+                    </span>
+                  </td>
                   <td>
                     {isCustomer ? (
                       <Link to={`/customer/invoices/${inv._id}`}>View</Link>
@@ -141,6 +148,7 @@ function InvoiceListPage() {
             </tbody>
           </table>
         ) : null}
+        </div>
       </main>     
     )
 } 

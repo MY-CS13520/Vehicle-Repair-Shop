@@ -104,7 +104,7 @@ function ManagerJobDetailPage() {
         return (
             <main>
                 <h1>Job</h1>
-                <p>{error}</p>
+                <p className="shop-stamp text-stamp-red">{error}</p>
                 <Link to="/manager/jobs">Back to Jobs</Link>
             </main>
 
@@ -118,7 +118,18 @@ function ManagerJobDetailPage() {
             <Link to="/manager/jobs">Back to jobs</Link>
           </p>
           <p>Notes: {booking.notes || '—'}</p>
-          <p>Status: {booking.status}</p>
+          <p>
+            Status:{' '}
+            <span
+              className={
+                booking.status === 'InProgress' || booking.status === 'WaitingParts'
+                  ? 'status-lamp is-lit'
+                  : undefined
+              }
+            >
+              {booking.status}
+            </span>
+          </p>
           {booking.status === 'Pending' ? (
             <p>
               <button type="button" onClick={handleConfirm}>
@@ -144,7 +155,7 @@ function ManagerJobDetailPage() {
                 </option>
               ))}
             </select>
-            {error ? <p>{error}</p> : null}
+            {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
             <button type="submit">Assign</button>
           </form>
         </main>

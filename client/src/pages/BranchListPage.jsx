@@ -3,6 +3,9 @@ import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import { Link } from 'react-router-dom'
 import useRealtime from '../realtime/useRealtime'
+import PageHeader from '../components/shop/PageHeader'
+import ShopTable from '../components/shop/ShopTable'
+import EmptyNote from '../components/shop/EmptyNote'
 
 function BranchListPage() {
     const { token } = useAuth()
@@ -41,11 +44,11 @@ function BranchListPage() {
     useRealtime(['branch.changed'], load)
 
     return (
-        <main>
-        <h1>Branches</h1>
-        <p>
+        <main className="jobs-board">
+        <PageHeader title="Branches">
             <Link to="/admin/branches/new">Create branch</Link>
-        </p>
+        </PageHeader>
+        <div className="jobs-lane">
         <div>
           <label htmlFor="region">Region</label>
           <select
@@ -60,8 +63,12 @@ function BranchListPage() {
           </select>
         </div>
         {loading ? <p>Loading...</p> : null}
-        {error ? <p>{error}</p> : null}
-        {!loading && !error ? (
+        {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
+        {!loading && !error && branches.length === 0 ? (
+          <EmptyNote>No branches yet. Create branch to add the first.</EmptyNote>
+        ) : null}
+        {!loading && !error && branches.length > 0 ? (
+          <ShopTable>
           <table>
             <thead>
               <tr>
@@ -89,7 +96,9 @@ function BranchListPage() {
               ))}
             </tbody>
           </table>
+          </ShopTable>
         ) : null}
+        </div>
       </main>        
     )
 }

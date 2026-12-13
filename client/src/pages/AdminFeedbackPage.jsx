@@ -67,8 +67,9 @@ function AdminFeedbackPage() {
         .sort((a, b) => b.average - a.average || b.count - a.count)
 
     return (
-        <main>
+        <main className="jobs-board">
         <h1>Ratings</h1>
+        <div className="jobs-lane">
         <div>
           <label htmlFor="region">Region</label>
           <select
@@ -82,7 +83,7 @@ function AdminFeedbackPage() {
           </select>
         </div>
         {loading ? <p>Loading...</p> : null}
-        {error ? <p>{error}</p> : null}
+        {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
         {!loading && !error ? (
           <table>
             <thead>
@@ -105,6 +106,7 @@ function AdminFeedbackPage() {
             </tbody>
           </table>
         ) : null}
+        </div>
       </main>        
     )
 }

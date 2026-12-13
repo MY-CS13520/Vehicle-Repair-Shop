@@ -54,7 +54,7 @@ function ManagerBranchPage() {
         return (
           <main>
             <h1>My Branch</h1>
-            <p>{error || 'Branch not found'}</p>
+            <p className="shop-stamp text-stamp-red">{error || 'Branch not found'}</p>
           </main>
         )
       }

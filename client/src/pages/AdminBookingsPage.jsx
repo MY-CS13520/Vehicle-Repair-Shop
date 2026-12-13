@@ -63,8 +63,9 @@ function AdminBookingsPage() {
   })
 
   return (
-    <main>
+    <main className="jobs-board">
       <h1>Bookings</h1>
+      <div className="jobs-lane">
       <div>
         <label htmlFor="region">Region</label>
         <select
@@ -94,7 +95,7 @@ function AdminBookingsPage() {
         </select>
       </div>
       {loading ? <p>Loading...</p> : null}
-      {error ? <p>{error}</p> : null}
+      {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
       {!loading && !error ? (
         <table>
           <thead>
@@ -108,13 +109,24 @@ function AdminBookingsPage() {
             {shown.map((b) => (
               <tr key={b._id}>
                 <td>{b.scheduledStart ? String(b.scheduledStart) : '—'}</td>
-                <td>{b.status}</td>
+                <td>
+                  <span
+                    className={
+                      b.status === 'InProgress' || b.status === 'WaitingParts'
+                        ? 'status-lamp is-lit'
+                        : undefined
+                    }
+                  >
+                    {b.status}
+                  </span>
+                </td>
                 <td>{nameById[String(b.branch)] || String(b.branch)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       ) : null}
+      </div>
     </main>
   )
 }

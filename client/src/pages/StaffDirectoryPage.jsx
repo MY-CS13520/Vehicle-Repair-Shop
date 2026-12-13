@@ -46,8 +46,9 @@ function StaffDirectoryPage() {
     useRealtime(['user.changed'], load)
 
     return (
-        <main>
+        <main className="jobs-board">
         <h1>Staff</h1>
+        <div className="jobs-lane">
         {isAdmin ? (
           <div>
             <label htmlFor="region">Region</label>
@@ -63,7 +64,7 @@ function StaffDirectoryPage() {
           </div>
         ) : null}
         {loading ? <p>Loading...</p> : null}
-        {error ? <p>{error}</p> : null}
+        {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
         {!loading && !error ? (
           <table>
             <thead>
@@ -88,6 +89,7 @@ function StaffDirectoryPage() {
             </tbody>
           </table>
         ) : null}
+        </div>
       </main>
   
     )

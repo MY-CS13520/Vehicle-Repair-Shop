@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import useRealtime from '../realtime/useRealtime'
+import { Button } from '../components/ui/button'
 
 function CustomerHomePage() {
     const { token } = useAuth()
@@ -54,24 +55,52 @@ function CustomerHomePage() {
     const pendingFeedback = bookings.filter(
         (b) => b.status === 'Completed' && !rated.has(String(b._id)),
     )
+    const next = upcoming[0]
     return (
-        <main>
-        <h1>Customer Home</h1>
-        {loading ? <p>Loading...</p> : null}
-        {error ? <p>{error}</p> : null}
+        <main className="reveal">
+        <h1>Your ticket</h1>
+        {loading ? <p>Loading the desk…</p> : null}
+        {error ? (
+          <div>
+            <p className="shop-stamp text-stamp-red">{error}</p>
+            <Button className="mt-3" variant="outline" onClick={load}>Try again</Button>
+          </div>
+        ) : null}
         {!loading && !error ? (
           <>
-            <h2>Upcoming bookings ({upcoming.length})</h2>
-            <p>
-              <Link to="/customer/bookings">My Bookings</Link>
+            <article className="bezel mt-10 max-w-xl" style={{ '--i': 1 }}>
+            <div className="bezel-inner relative px-6 py-8 sm:px-10 sm:py-10">
+              <div className="pointer-events-none absolute inset-y-3 left-0 w-7 border-r border-dashed border-current/30" aria-hidden />
+              <p className="pl-5 font-archivo text-sm [font-stretch:85%]">Next appointment</p>
+              {next ? (
+                <>
+                  <p className="mt-2 pl-5 font-archivo text-3xl font-semibold [font-stretch:80%]">
+                    {next.scheduledStart
+                      ? new Date(next.scheduledStart).toLocaleString()
+                      : 'Time to confirm'}
+                  </p>
+                  <p className="mt-2 pl-5">{upcoming.length} upcoming</p>
+                </>
+              ) : (
+                <p className="mt-2 max-w-prose pl-5">
+                  No upcoming booking.{' '}
+                  <Link to="/customer/book">Book a slot</Link>
+                </p>
+              )}
+              <p className="mt-4 pl-5">
+                <Link to="/customer/bookings">My Bookings</Link>
+              </p>
+            </div>
+            </article>
+            <p className="mt-8">
+              Active repairs: {active.length}
             </p>
-            <h2>Active repairs ({active.length})</h2>
-            <h2>Unpaid invoices ({unpaid.length})</h2>
-            <p>
+            <p className="mt-2">
+              Unpaid invoices: {unpaid.length}{' '}
               <Link to="/customer/invoices">Invoices</Link>
             </p>
-            <h2>Pending feedback ({pendingFeedback.length})</h2>
-            <p>
+            <p className="mt-2">
+              Pending feedback: {pendingFeedback.length}{' '}
               <Link to="/customer/feedback">My Feedback</Link>
             </p>
           </>

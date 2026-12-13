@@ -39,10 +39,11 @@ function ManagerJobsPage() {
     useRealtime(['booking.changed'], load)
 
     return (
-        <main>
+        <main className="jobs-board">
         <h1>Jobs</h1>
+        <div className="jobs-lane">
         {loading ? <p>Loading...</p> : null}
-        {error ? <p>{error}</p> : null}
+        {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
         {!loading && !error ? (
           <table>
             <thead>
@@ -62,7 +63,17 @@ function ManagerJobsPage() {
               bookings.map((b) => (
                 <tr key={b._id}>
                   <td>{b.scheduledStart ? String(b.scheduledStart) : '—'}</td>
-                  <td>{b.status}</td>
+                  <td>
+                    <span
+                      className={
+                        b.status === 'InProgress' || b.status === 'WaitingParts'
+                          ? 'status-lamp is-lit'
+                          : undefined
+                      }
+                    >
+                      {b.status}
+                    </span>
+                  </td>
                   <td>{b.assignedStaff ? String(b.assignedStaff) : 'Unassigned'}</td>
                   <td>
                     <Link to={`/manager/jobs/${b._id}`}>Assign</Link>
@@ -73,6 +84,7 @@ function ManagerJobsPage() {
             </tbody>
           </table>
         ) : null}
+        </div>
       </main>        
     )
 }

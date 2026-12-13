@@ -1,3 +1,555 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --font-archivo: "Cabinet Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-atkinson: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-cabinet: "Cabinet Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-satoshi: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --color-wall-wash: #eef1ec;
+  --color-pit-asphalt: #2a2d28;
+  --color-night-ink: #161815;
+  --color-safety-mark: #c9a227;
+  --color-stamp-red: #9c2b2b;
+  --color-tube-green: #4f6b52;
+  --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-press: 140ms;
+  --dur-ui: 220ms;
+  --dur-enter: 280ms;
+}
+
+:root {
+  --shop-bg: #eef1ec;
+  --shop-ink: #2a2d28;
+  --shop-paper: #dfe5d8;
+  --shop-header-bg: #eef1ec;
+  --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-press: 140ms;
+  --dur-ui: 220ms;
+  --dur-enter: 280ms;
+}
+
+#root.shop-root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  text-align: left;
+  border-inline: none;
+  background: var(--shop-bg);
+}
+
+.shop-shell,
+.shop-counter {
+  min-height: 100svh;
+  background: var(--shop-bg);
+  color: var(--shop-ink);
+  font-family: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+}
+
+.shop-shell[data-role="SuperAdmin"] {
+  --shop-bg: #eef1ec;
+  --shop-ink: #2a2d28;
+  --shop-paper: #dfe5d8;
+  --shop-header-bg: #eef1ec;
+}
+
+.shop-shell[data-role="BranchManager"] {
+  --shop-bg: #d8d3c4;
+  --shop-ink: #161815;
+  --shop-paper: #efe8d6;
+  --shop-header-bg: #cfc8b6;
+}
+
+.shop-shell[data-role="Staff"] {
+  --shop-bg: #2a2d28;
+  --shop-ink: #eef1ec;
+  --shop-paper: #32362e;
+  --shop-header-bg: #23261f;
+}
+
+.shop-shell[data-role="Customer"] {
+  --shop-bg: #e7ebe4;
+  --shop-ink: #2a2d28;
+  --shop-paper: #f4f5f1;
+  --shop-header-bg: #e7ebe4;
+}
+
+.shop-header {
+  display: block;
+  background: var(--shop-header-bg);
+  color: var(--shop-ink);
+}
+
+.bezel {
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--shop-ink) 16%, transparent);
+}
+
+.bezel-inner {
+  border: 1px solid color-mix(in srgb, var(--shop-ink) 10%, transparent);
+  background: var(--shop-paper);
+}
+
+/* Bay shutter: mechanical, from the left — not a SaaS fade-up.
+   Mastheads stay mounted across realtime refetches, so this does not replay on sockets. */
+.shop-shell main > h1,
+.shop-counter main > h1,
+.page-mast > h1 {
+  transform-origin: 0% 50%;
+  animation: shop-shutter var(--dur-enter) var(--ease-premium) both;
+}
+
+@keyframes shop-shutter {
+  from {
+    opacity: 0;
+    transform: scaleX(0.97) translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1) translateX(0);
+  }
+}
+
+@keyframes shop-lamp {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.62;
+  }
+}
+
+@keyframes shop-stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.bay-lamp.is-lit,
+.stock-lamp,
+.status-lamp.is-lit {
+  animation: shop-lamp 1.6s var(--ease-premium) infinite alternate;
+}
+
+.shop-stamp {
+  transform-origin: 0% 50%;
+  animation: shop-stamp-in var(--dur-ui) var(--ease-premium) both;
+}
+
+/* Booking Wizard: field groups unlatch as bay doors. Form shell stays put
+   so we do not stack this on the generic form scale-in. Stagger is 40ms
+   and does not disable pointer-events. */
+.booking-wizard form {
+  transition: none;
+}
+
+@starting-style {
+  .booking-wizard form {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.booking-wizard form > div,
+.booking-wizard form > button {
+  transform-origin: 0% 50%;
+  transition:
+    transform var(--dur-enter) var(--ease-premium),
+    opacity var(--dur-enter) var(--ease-premium);
+  transition-delay: calc(var(--i, 0) * 40ms);
+}
+
+@starting-style {
+  .booking-wizard form > div,
+  .booking-wizard form > button {
+    opacity: 0;
+    transform: scaleX(0.97) translateX(-8px);
+  }
+}
+
+/* Inventory: create-form fields unlatch like the wizard. Filter bar is one
+   shutter (stays mounted across load()). Table rows do not animate — sockets
+   remount the table. */
+.inventory-bay form {
+  transition: none;
+}
+
+@starting-style {
+  .inventory-bay form {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.inventory-bay form > label,
+.inventory-bay form > input,
+.inventory-bay form > button {
+  transform-origin: 0% 50%;
+  transition:
+    transform var(--dur-enter) var(--ease-premium),
+    opacity var(--dur-enter) var(--ease-premium);
+  transition-delay: calc(var(--i, 0) * 40ms);
+}
+
+.inventory-bay .inventory-filters,
+.jobs-board .jobs-lane {
+  transform-origin: 0% 50%;
+  transition:
+    transform var(--dur-enter) var(--ease-premium),
+    opacity var(--dur-enter) var(--ease-premium);
+}
+
+@starting-style {
+  .inventory-bay form > label,
+  .inventory-bay form > input,
+  .inventory-bay form > button,
+  .inventory-bay .inventory-filters,
+  .jobs-board .jobs-lane {
+    opacity: 0;
+    transform: scaleX(0.97) translateX(-8px);
+  }
+}
+
+/* Job Sheet: field groups unlatch as bay doors. Sheet shell stays put.
+   `.shop-shell form` is (0,1,1); beat it with form.job-sheet.
+   Do not apply field shutter to job-detail pages whose main remounts on load(). */
+.shop-shell form.job-sheet,
+.shop-counter form.job-sheet {
+  transition: none;
+}
+
+@starting-style {
+  .shop-shell form.job-sheet,
+  .shop-counter form.job-sheet {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.job-sheet > div,
+.job-sheet > button,
+.job-sheet > .inline-flex {
+  transform-origin: 0% 50%;
+  transition:
+    transform var(--dur-enter) var(--ease-premium),
+    opacity var(--dur-enter) var(--ease-premium);
+  transition-delay: calc(var(--i, 0) * 40ms);
+}
+
+@starting-style {
+  .job-sheet > div,
+  .job-sheet > button,
+  .job-sheet > .inline-flex {
+    opacity: 0;
+    transform: scaleX(0.97) translateX(-8px);
+  }
+}
+
+.shop-shell nav {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+}
+
+.shop-nav-link {
+  color: inherit;
+}
+
+.shop-shell main,
+.shop-counter main {
+  font-family: inherit;
+  display: block;
+  place-content: unset;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  min-height: unset;
+  max-width: 1400px;
+  width: 100%;
+  margin-inline: auto;
+  padding: 2rem 1rem 3rem;
+  overflow-x: auto;
+}
+
+@media (min-width: 768px) {
+  .shop-shell main,
+  .shop-counter main {
+    padding: 4rem 2rem 6rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .shop-shell main,
+  .shop-counter main {
+    padding: 6rem 2.5rem 8rem;
+  }
+}
+
+.shop-shell h1,
+.shop-counter h1 {
+  font-family: "Cabinet Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.875rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--shop-ink);
+  margin: 0 0 0.75rem;
+}
+
+.shop-shell h2,
+.shop-counter h2 {
+  font-family: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--shop-ink);
+  margin: 1.25rem 0 0.35rem;
+}
+
+.shop-shell p,
+.shop-counter p {
+  margin: 0;
+}
+
+.shop-shell a,
+.shop-counter a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #c9a227;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.shop-shell a:focus-visible,
+.shop-counter a:focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+}
+
+.shop-shell table,
+.shop-counter table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+
+.shop-shell th,
+.shop-counter th {
+  text-align: left;
+  font-weight: 700;
+  border-bottom: 2px solid #c9a227;
+  padding: 0.5rem 0.6rem 0.5rem 0;
+}
+
+.shop-shell td,
+.shop-counter td {
+  border-bottom: 1px solid color-mix(in srgb, var(--shop-ink) 18%, transparent);
+  padding: 0.55rem 0.6rem 0.55rem 0;
+  vertical-align: middle;
+}
+
+.shop-shell form,
+.shop-counter form,
+.job-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  max-width: 32rem;
+  margin: 1rem 0;
+  padding: 1.5rem 1.5rem 1.5rem 1.75rem;
+  background: var(--shop-paper);
+  border: 1px solid color-mix(in srgb, var(--shop-ink) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--shop-ink) 8%, transparent);
+  transform-origin: 0% 50%;
+  transition:
+    transform var(--dur-enter) var(--ease-premium),
+    opacity var(--dur-enter) var(--ease-premium);
+}
+
+@starting-style {
+  .shop-shell form,
+  .shop-counter form,
+  .job-sheet {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.shop-shell form > div,
+.shop-counter form > div,
+.job-sheet > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.shop-shell label,
+.shop-counter label {
+  font-size: 0.95rem;
+}
+
+.shop-shell input,
+.shop-shell select,
+.shop-shell textarea,
+.shop-counter input,
+.shop-counter select,
+.shop-counter textarea {
+  font: inherit;
+  color: #161815;
+  background: #f7f8f5;
+  border: 1px solid color-mix(in srgb, #161815 25%, transparent);
+  border-radius: 2px;
+  padding: 0.4rem 0.5rem;
+}
+
+.shop-shell input:focus-visible,
+.shop-shell select:focus-visible,
+.shop-shell textarea:focus-visible,
+.shop-counter input:focus-visible,
+.shop-counter select:focus-visible,
+.shop-counter textarea:focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+}
+
+.shop-shell main button:not(.inline-flex),
+.shop-counter main button:not(.inline-flex) {
+  font-family: inherit;
+  font-size: 0.9rem;
+  background: var(--shop-ink);
+  color: var(--shop-bg);
+  border: 0;
+  border-radius: 2px;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-premium),
+    opacity var(--dur-press) var(--ease-premium);
+}
+
+.shop-shell main button:not(.inline-flex):active,
+.shop-counter main button:not(.inline-flex):active {
+  transform: scale(0.97);
+}
+
+.shop-shell main button:not(.inline-flex):disabled,
+.shop-counter main button:not(.inline-flex):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.shop-shell main button:not(.inline-flex):focus-visible,
+.shop-counter main button:not(.inline-flex):focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-shell main > h1,
+  .shop-counter main > h1,
+  .page-mast > h1,
+  .shop-stamp {
+    animation: shop-fade 180ms var(--ease-premium) both;
+  }
+
+  .bay-lamp.is-lit,
+  .stock-lamp,
+  .status-lamp.is-lit {
+    animation: none;
+    opacity: 1;
+  }
+
+  .shop-shell form,
+  .shop-counter form,
+  .job-sheet {
+    transition: opacity 180ms var(--ease-premium);
+  }
+
+  .booking-wizard form > div,
+  .booking-wizard form > button,
+  .inventory-bay form > label,
+  .inventory-bay form > input,
+  .inventory-bay form > button,
+  .inventory-bay .inventory-filters,
+  .jobs-board .jobs-lane,
+  .job-sheet > div,
+  .job-sheet > button,
+  .job-sheet > .inline-flex {
+    transition: opacity 180ms var(--ease-premium);
+    transition-delay: 0ms;
+  }
+
+  @starting-style {
+    .shop-shell form,
+    .shop-counter form {
+      opacity: 0;
+      transform: none;
+    }
+
+    .shop-shell form.job-sheet,
+    .shop-counter form.job-sheet {
+      opacity: 1;
+      transform: none;
+    }
+
+    .booking-wizard form {
+      opacity: 1;
+      transform: none;
+    }
+
+    .booking-wizard form > div,
+    .booking-wizard form > button {
+      opacity: 0;
+      transform: none;
+    }
+
+    .inventory-bay form {
+      opacity: 1;
+      transform: none;
+    }
+
+    .inventory-bay form > label,
+    .inventory-bay form > input,
+    .inventory-bay form > button,
+    .inventory-bay .inventory-filters,
+    .jobs-board .jobs-lane {
+      opacity: 0;
+      transform: none;
+    }
+
+    .job-sheet > div,
+    .job-sheet > button,
+    .job-sheet > .inline-flex {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  .shop-shell main button:not(.inline-flex),
+  .shop-counter main button:not(.inline-flex) {
+    transition: opacity 180ms var(--ease-premium);
+  }
+
+  .shop-shell main button:not(.inline-flex):active,
+  .shop-counter main button:not(.inline-flex):active {
+    transform: none;
+  }
+}
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;
@@ -69,8 +621,8 @@ body {
 h1,
 h2 {
   font-family: var(--heading);
-  font-weight: 500;
   color: var(--text-h);
+  font-weight: 500;
 }
 
 h1 {
@@ -116,7 +668,7 @@ nav {
   flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: center;
-  align-items: center;  
+  align-items: center;
 }
 
 main {

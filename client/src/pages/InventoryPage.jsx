@@ -162,10 +162,10 @@ function InventoryPage() {
   }
 
   return (
-    <main>
+    <main className="inventory-bay">
       <h1>Inventory</h1>
       {isAdmin ? (
-        <div>
+        <div className="inventory-filters">
           <label htmlFor="region">Region</label>
           <select
             id="region"
@@ -199,27 +199,29 @@ function InventoryPage() {
       ) : null}
       {!isAdmin ? (
       <form onSubmit={handleCreate}>
-        <label htmlFor="sku">SKU</label>
-        <input id="sku" value={sku} onChange={(e) => setSku(e.target.value)} required />
-        <label htmlFor="name">Name</label>
-        <input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <label htmlFor="quantity">Qty</label>
+        <label htmlFor="sku" style={{ '--i': 0 }}>SKU</label>
+        <input id="sku" value={sku} onChange={(e) => setSku(e.target.value)} required style={{ '--i': 0 }} />
+        <label htmlFor="name" style={{ '--i': 1 }}>Name</label>
+        <input id="name" value={name} onChange={(e) => setName(e.target.value)} required style={{ '--i': 1 }} />
+        <label htmlFor="quantity" style={{ '--i': 2 }}>Qty</label>
         <input
           id="quantity"
           type="number"
           min="0"
           value={quantity}
           onChange={(e) => setQuantity(e.target.value)}
+          style={{ '--i': 2 }}
         />
-        <label htmlFor="reorderThreshold">Threshold</label>
+        <label htmlFor="reorderThreshold" style={{ '--i': 3 }}>Threshold</label>
         <input
           id="reorderThreshold"
           type="number"
           min="0"
           value={reorderThreshold}
           onChange={(e) => setReorderThreshold(e.target.value)}
+          style={{ '--i': 3 }}
         />
-        <label htmlFor="unitCost">Unit cost</label>
+        <label htmlFor="unitCost" style={{ '--i': 4 }}>Unit cost</label>
         <input
           id="unitCost"
           type="number"
@@ -227,12 +229,13 @@ function InventoryPage() {
           value={unitCost}
           onChange={(e) => setUnitCost(e.target.value)}
           required
+          style={{ '--i': 4 }}
         />
-        <button type="submit">Add item</button>
+        <button type="submit" style={{ '--i': 5 }}>Add item</button>
       </form>
       ) : null}
       {loading ? <p>Loading...</p> : null}
-      {error ? <p>{error}</p> : null}
+      {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
       {!loading ? (
         <table>
           <thead>
@@ -274,7 +277,11 @@ function InventoryPage() {
                   )}
                 </td>
                 <td>
-                  {item.quantity <= item.reorderThreshold ? 'Low' : ''}
+                  {item.quantity <= item.reorderThreshold ? (
+                    <span className="stock-lamp text-stamp-red">Low</span>
+                  ) : (
+                    ''
+                  )}
                 </td>
                 <td>
                   {editingId === item._id ? (

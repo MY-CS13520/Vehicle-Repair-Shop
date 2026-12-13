@@ -38,10 +38,11 @@ function MyPayslipsPage() {
   useRealtime(['payroll.changed'], load)
 
   return (
-    <main>
+    <main className="jobs-board">
       <h1>My Payslips</h1>
+      <div className="jobs-lane">
       {loading ? <p>Loading...</p> : null}
-      {error ? <p>{error}</p> : null}
+      {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
       {!loading && !error ? (
         <table>
           <thead>
@@ -59,13 +60,24 @@ function MyPayslipsPage() {
                 <td>{p.periodStart ? String(p.periodStart).slice(0, 10) : '—'}</td>
                 <td>{p.hoursWorked}</td>
                 <td>{p.calculatedAmount}</td>
-                <td>{p.status}</td>
+                <td>
+                  <span
+                    className={
+                      p.status === 'Draft' || p.status === 'Approved'
+                        ? 'status-lamp is-lit'
+                        : undefined
+                    }
+                  >
+                    {p.status}
+                  </span>
+                </td>
                 <td>—</td>
               </tr>
             ))}
           </tbody>
         </table>
       ) : null}
+      </div>
     </main>
   )
 }

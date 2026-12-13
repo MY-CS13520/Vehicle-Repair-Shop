@@ -122,8 +122,9 @@ function PayrollPage() {
     const total = payslips.reduce((sum, p) => sum + (p.calculatedAmount || 0), 0)
 
     return (
-        <main>
+        <main className="jobs-board">
         <h1>Payroll</h1>
+        <div className="jobs-lane">
         {isAdmin ? (
           <div>
             <label htmlFor="region">Region</label>
@@ -193,7 +194,7 @@ function PayrollPage() {
           </button>
         </form>
         {loading ? <p>Loading...</p> : null}
-        {error ? <p>{error}</p> : null}
+        {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
         {!loading ? (
           <table>
             <thead>
@@ -211,7 +212,17 @@ function PayrollPage() {
                   <td>{p.periodStart ? String(p.periodStart).slice(0, 10) : '—'}</td>
                   <td>{p.hoursWorked}</td>
                   <td>{p.calculatedAmount}</td>
-                  <td>{p.status}</td>
+                  <td>
+                    <span
+                      className={
+                        p.status === 'Draft' || p.status === 'Approved'
+                          ? 'status-lamp is-lit'
+                          : undefined
+                      }
+                    >
+                      {p.status}
+                    </span>
+                  </td>
                   <td>
                     {p.status === 'Draft' ? (
                         <button type="button" onClick={() => handleStatus(p._id, 'approve')}>
@@ -229,6 +240,7 @@ function PayrollPage() {
             </tbody>
           </table>
         ) : null}
+        </div>
       </main>
     )
 }

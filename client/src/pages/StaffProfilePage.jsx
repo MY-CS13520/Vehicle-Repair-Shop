@@ -121,8 +121,8 @@ function StaffProfilePage() {
           <p>
             <Link to={listPath}>Back to list</Link>
           </p>
-          <form onSubmit={handleSubmit}>
-            <div>
+          <form className="job-sheet" onSubmit={handleSubmit}>
+            <div style={{ '--i': 0 }}>
               <label htmlFor="name">Name</label>
               <input
                 id="name"
@@ -131,7 +131,7 @@ function StaffProfilePage() {
                 required
               />
             </div>
-            <div>
+            <div style={{ '--i': 1 }}>
               <label htmlFor="phone">Phone</label>
               <input
                 id="phone"
@@ -139,7 +139,7 @@ function StaffProfilePage() {
                 onChange={(e) => setPhone(e.target.value)}
               />
             </div>
-            <div>
+            <div style={{ '--i': 2 }}>
               <label htmlFor="skills">Skills (comma separated)</label>
               <input
                 id="skills"
@@ -147,7 +147,7 @@ function StaffProfilePage() {
                 onChange={(e) => setSkills(e.target.value)}
               />
             </div>
-            <div>
+            <div style={{ '--i': 3 }}>
               <label>
                 <input
                   type="checkbox"
@@ -158,7 +158,7 @@ function StaffProfilePage() {
               </label>
             </div>
             {isAdmin ? (
-                <div>
+                <div style={{ '--i': 4 }}>
                   <label htmlFor="branch">Branch</label>
                   <select
                     id="branch"
@@ -176,7 +176,7 @@ function StaffProfilePage() {
                 </div>
               ) : null}
 
-              <div>
+              <div style={{ '--i': 5 }}>
                 <label htmlFor="hourlyRate">Hourly rate</label>
                 <input
                   id="hourlyRate"
@@ -187,7 +187,7 @@ function StaffProfilePage() {
                   onChange={(e) => setHourlyRate(e.target.value)}
                 />
               </div>
-              <div>
+              <div style={{ '--i': 6 }}>
                 <label htmlFor="commissionRate">Commission rate</label>
                 <input
                   id="commissionRate"
@@ -198,8 +198,8 @@ function StaffProfilePage() {
                   onChange={(e) => setCommissionRate(e.target.value)}
                 />
               </div>
-            {error ? <p>{error}</p> : null}
-            <button type="submit" disabled={loading}>
+            {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
+            <button type="submit" disabled={loading} style={{ '--i': 7 }}>
               {loading ? 'Saving...' : 'Save'}
             </button>
           </form>

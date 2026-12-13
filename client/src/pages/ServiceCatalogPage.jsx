@@ -37,10 +37,11 @@ function ServiceCatalogPage() {
 
     useRealtime(['service.changed'], load)
     return (
-        <main>
+        <main className="jobs-board">
         <h1>Services</h1>
+        <div className="jobs-lane">
         {loading ? <p>Loading...</p> : null}
-        {error ? <p>{error}</p> : null}
+        {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
         {!loading && !error ? (
           <table>
             <thead>
@@ -61,6 +62,7 @@ function ServiceCatalogPage() {
             </tbody>
           </table>
         ) : null}
+        </div>
       </main>        
     )
 }

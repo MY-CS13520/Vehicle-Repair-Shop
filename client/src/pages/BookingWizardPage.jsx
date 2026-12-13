@@ -114,10 +114,10 @@ function BookingWizardPage() {
     }
 
     return (
-        <main>
+        <main className="booking-wizard">
         <h1>Book a service</h1>
         <form onSubmit={handleSubmit}>
-          <div>
+          <div style={{ '--i': 0 }}>
             <label htmlFor="branch">Branch</label>
             <select
               id="branch"
@@ -133,7 +133,7 @@ function BookingWizardPage() {
               ))}
             </select>
           </div>
-          <div>
+          <div style={{ '--i': 1 }}>
             <label htmlFor="service">Service</label>
             <select
               id="service"
@@ -149,7 +149,7 @@ function BookingWizardPage() {
               ))}
             </select>
           </div>
-          <div>
+          <div style={{ '--i': 2 }}>
             <label htmlFor="vehicle">Vehicle</label>
             <select
               id="vehicle"
@@ -165,7 +165,7 @@ function BookingWizardPage() {
               ))}
             </select>
           </div>
-          <div>
+          <div style={{ '--i': 3 }}>
             <label htmlFor="date">Date</label>
             <input
               id="date"
@@ -176,8 +176,15 @@ function BookingWizardPage() {
               required
             />
           </div>
-          <div>
-            <label htmlFor="start">Slot</label>
+          <div style={{ '--i': 4 }}>
+            <label
+              htmlFor="start"
+              className={
+                slotsReady && slots.length > 0 ? 'status-lamp is-lit' : undefined
+              }
+            >
+              Slot
+            </label>
             <select
               id="start"
               value={start}
@@ -193,11 +200,11 @@ function BookingWizardPage() {
               ))}
             </select>
             {slotsReady && slots.length === 0 ? (
-              <p>No slots left for this date</p>
+              <p className="shop-stamp">No slots left for this date</p>
             ) : null}
           </div>
-          {error ? <p>{error}</p> : null}
-          <button type="submit" disabled={loading}>
+          {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
+          <button type="submit" disabled={loading} style={{ '--i': 5 }}>
             {loading ? 'Booking...' : 'Book'}
           </button>
         </form>

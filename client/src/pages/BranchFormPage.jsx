@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import PageHeader from '../components/shop/PageHeader'
+import JobSheet from '../components/shop/JobSheet'
+import { Button } from '../components/ui/button'
 
 function BranchFormPage() {
     const { id } = useParams()
@@ -90,12 +93,11 @@ function BranchFormPage() {
 
     return (
         <main>
-        <h1>{isEdit ? 'Edit Branch' : 'Create Branch'}</h1>
-        <p>
+        <PageHeader title={isEdit ? 'Edit branch' : 'Create branch'}>
           <Link to="/admin/branches">Back to list</Link>
-        </p>
-        <form onSubmit={handleSubmit}>
-          <div>
+        </PageHeader>
+        <JobSheet onSubmit={handleSubmit}>
+          <div style={{ '--i': 0 }}>
             <label htmlFor="name">Name</label>
             <input
               id="name"
@@ -104,7 +106,7 @@ function BranchFormPage() {
               required
             />
           </div>
-          <div>
+          <div style={{ '--i': 1 }}>
             <label htmlFor="region">Region</label>
             <input
               id="region"
@@ -113,7 +115,7 @@ function BranchFormPage() {
               required
             />
           </div>
-          <div>
+          <div style={{ '--i': 2 }}>
             <label htmlFor="street">Street</label>
             <input
               id="street"
@@ -121,7 +123,7 @@ function BranchFormPage() {
               onChange={(e) => setStreet(e.target.value)}
             />
           </div>
-          <div>
+          <div style={{ '--i': 3 }}>
             <label htmlFor="city">City</label>
             <input
               id="city"
@@ -129,7 +131,7 @@ function BranchFormPage() {
               onChange={(e) => setCity(e.target.value)}
             />
           </div>
-          <div>
+          <div style={{ '--i': 4 }}>
             <label htmlFor="phone">Phone</label>
             <input
               id="phone"
@@ -137,7 +139,7 @@ function BranchFormPage() {
               onChange={(e) => setPhone(e.target.value)}
             />
           </div>
-          <div>
+          <div style={{ '--i': 5 }}>
             <label>
               <input
                 type="checkbox"
@@ -147,11 +149,11 @@ function BranchFormPage() {
               Active
             </label>
           </div>
-          {error ? <p>{error}</p> : null}
-          <button type="submit" disabled={loading}>
+          {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
+          <Button type="submit" disabled={loading} style={{ '--i': 6 }}>
             {loading ? 'Saving...' : 'Save'}
-          </button>
-        </form>
+          </Button>
+        </JobSheet>
       </main>        
     )
 }

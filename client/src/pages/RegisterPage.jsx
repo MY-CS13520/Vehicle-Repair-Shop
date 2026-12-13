@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { homePathForRole } from '../auth/homePath'
 import { API_BASE_URL } from '../config'
+import { Button } from '../components/ui/button'
 
 function RegisterPage() {
     const { login } = useAuth()
@@ -12,6 +13,13 @@ function RegisterPage() {
     const [password, setPassword] = useState('')
     const [error, seterror] = useState('')
     const [loading, setLoading] = useState(false)
+
+    useEffect(() => {
+        const root = document.getElementById('root')
+        if (!root) return undefined
+        root.classList.add('shop-root')
+        return () => root.classList.remove('shop-root')
+    }, [])
 
     async function handleSubmit(e) {
         e.preventDefault()
@@ -55,8 +63,10 @@ function RegisterPage() {
     }
 
     return (
-        <main>
-        <h1>Register</h1>
+        <div className="shop-counter flex min-h-svh items-center justify-center px-4 py-10">
+        <main className="w-full max-w-md">
+        <p className="font-archivo text-sm [font-stretch:85%]">Vehicle Repair Shop</p>
+        <h1>Open an account</h1>
         <form onSubmit={handleSubmit}>
           <div>
             <label htmlFor="name">Name</label>
@@ -89,15 +99,16 @@ function RegisterPage() {
               required
             />
           </div>
-          {error ? <p>{error}</p> : null}
-          <button type="submit" disabled={loading}>
+          {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
+          <Button type="submit" disabled={loading}>
             {loading ? 'Creating account...' : 'Create account'}
-          </button>
+          </Button>
         </form>
         <p>
           <Link to="/login">Already have an account? Sign in</Link>
         </p>
-      </main>        
+      </main>
+      </div>
     )
 }
 

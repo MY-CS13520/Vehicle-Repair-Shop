@@ -39,10 +39,11 @@ function MyFeedbackPage() {
     useRealtime(['feedback.changed'], load)
 
     return (
-        <main>
+        <main className="jobs-board">
         <h1>My Feedback</h1>
+        <div className="jobs-lane">
         {loading ? <p>Loading...</p> : null}
-        {error ? <p>{error}</p> : null}
+        {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
         {!loading && !error ? (
           <table>
             <thead>
@@ -65,6 +66,7 @@ function MyFeedbackPage() {
             </tbody>
           </table>
         ) : null}
+        </div>
       </main>        
     )
 }

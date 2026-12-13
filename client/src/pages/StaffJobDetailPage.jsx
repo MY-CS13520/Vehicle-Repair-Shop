@@ -188,7 +188,7 @@ function StaffJobDetailPage() {
                     <Link to="/staff/jobs">Back to jobs</Link>
                 </p>
                 <p>No work order yet. The booking must be Confirmed, then start the job.</p>
-                {error ? <p>{error}</p> : null}
+                {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
                 <button type="button" onClick={handleStart}>
                     Start job
                 </button>
@@ -204,7 +204,18 @@ function StaffJobDetailPage() {
         <p>
           <Link to="/staff/jobs">Back to jobs</Link>
         </p>
-        <p>Status: {workOrder.status}</p>
+        <p>
+          Status:{' '}
+          <span
+            className={
+              workOrder.status === 'InProgress' || workOrder.status === 'WaitingParts'
+                ? 'status-lamp is-lit'
+                : undefined
+            }
+          >
+            {workOrder.status}
+          </span>
+        </p>
         <h2>Timeline</h2>
         <ul>
           {(workOrder.statusHistory || []).map((h, i) => (
@@ -281,7 +292,7 @@ function StaffJobDetailPage() {
           </form>
         ) : null}
 
-        {error ? <p>{error}</p> : null}
+        {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
       </main>        
     )
 }

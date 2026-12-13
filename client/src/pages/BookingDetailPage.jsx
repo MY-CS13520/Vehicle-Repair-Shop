@@ -110,7 +110,7 @@ function BookingDetailPage() {
     return (
       <main>
         <h1>Booking</h1>
-        <p>{error || 'Not found'}</p>
+        <p className="shop-stamp text-stamp-red">{error || 'Not found'}</p>
         <Link to="/customer/bookings">Back to list</Link>
       </main>
     )
@@ -122,7 +122,18 @@ function BookingDetailPage() {
       <p>
         <Link to="/customer/bookings">Back to list</Link>
       </p>
-      <p>Status: {tracking.status}</p>
+      <p>
+        Status:{' '}
+        <span
+          className={
+            tracking.status === 'InProgress' || tracking.status === 'WaitingParts'
+              ? 'status-lamp is-lit'
+              : undefined
+          }
+        >
+          {tracking.status}
+        </span>
+      </p>
       <p>
         Repair:{' '}
         {tracking.timeline && tracking.timeline.length
@@ -139,7 +150,7 @@ function BookingDetailPage() {
           </li>
         ))}
       </ul>
-      {error ? <p>{error}</p> : null}
+      {error ? <p className="shop-stamp text-stamp-red">{error}</p> : null}
       {tracking.status === 'Pending' || tracking.status === 'Confirmed' ? (
         <button type="button" onClick={handleCancel}>
           Cancel booking
