@@ -30,15 +30,11 @@ router.get('/', requireAuth, async (req, res) => {
         }
 
         const durationMS = serviceDoc.estimatedDurationMinutes *60000
-        const day = new Date(`${date}T00:00:00.000Z`)
-        if (Number.isNaN(day.getTime())) {
+        const open = new Date(`${date}T09:00:00+05:30`)
+        const close = new Date(`${date}T17:30:00+05:30`)
+        if (Number.isNaN(open.getTime()) || Number.isNaN(close.getTime())) {
             return res.status(400).json({ message: 'Invalid date format'})
         }
-
-        const open = new Date(day)
-        open.setUTCHours(9, 0, 0, 0)
-        const close = new Date(day)
-        close.setUTCHours(17, 0, 0, 0)
 
         const existing = await Booking.find({
             branch,
