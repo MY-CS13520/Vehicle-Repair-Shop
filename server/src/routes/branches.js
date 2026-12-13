@@ -3,6 +3,7 @@ const Branch = require('../models/Branch')
 const { requireAuth, requireRole } = require('../middleware/auth')
 const { canAccessBranch } = require('../utils/branchAccess')
 const Booking = require('../models/Booking')
+const { emitChange } = require('../realtime/io')
 
 const router = express.Router()
 
@@ -24,6 +25,10 @@ router.post('/', requireAuth, requireRole('SuperAdmin'), async (req, res) => {
             isActive: isActive !== undefined ? isActive: true,
         })
 
+        emitChange('branch.changed', {
+            branchId: branch._id,
+            payload: { id: branch._id },
+        })
         return res.status(201).json({ branch })
     } catch (err) {
         console.error(err)
@@ -93,6 +98,10 @@ router.patch('/:id', requireAuth, requireRole('SuperAdmin'), async (req, res) =>
         if (isActive !== undefined) branch.isActive = isActive
 
         await branch.save()
+        emitChange('branch.changed', {
+            branchId: branch._id,
+            payload: { id: branch._id },
+        })
         return res.status(200).json({ branch })
     } catch (err) {
         if(err.name == 'CastError') {
@@ -118,7 +127,12 @@ router.delete('/:id', requireAuth, requireRole('SuperAdmin'), async (req, res) =
         })
       }
   
+      const deletedId = branch._id
       await branch.deleteOne()
+      emitChange('branch.changed', {
+            branchId: deletedId,
+            payload: { id: deletedId },
+      })
       return res.status(200).json({ message: 'Branch deleted' })
     } catch (err) {
       if (err.name === 'CastError') {

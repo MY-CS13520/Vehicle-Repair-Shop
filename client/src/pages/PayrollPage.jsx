@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function PayrollPage() {
     const { token, user } = useAuth()
@@ -68,6 +69,8 @@ function PayrollPage() {
     useEffect(() => {
         load()
     }, [token, isAdmin, region, branchId])
+
+    useRealtime(['payroll.changed'], load)
 
     async function handleGenerate(e) {
         e.preventDefault()

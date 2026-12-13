@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import { Link } from 'react-router-dom'
+import useRealtime from '../realtime/useRealtime'
 
 function StaffHomePage() {
   const { token } = useAuth()
@@ -42,6 +43,8 @@ function StaffHomePage() {
   useEffect(() => {
     load()
   }, [token])
+
+  useRealtime(['booking.changed', 'attendance.changed'], load)
 
   async function handleClock(path) {
     setError('')

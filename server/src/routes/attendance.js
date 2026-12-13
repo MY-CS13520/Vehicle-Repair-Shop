@@ -1,6 +1,7 @@
 const express = require('express')
 const Attendance = require('../models/Attendance')
 const { requireAuth, requireRole} = require('../middleware/auth')
+const { emitChange } = require('../realtime/io')
 
 const router = express.Router()
 
@@ -77,6 +78,11 @@ router.post('/clock-in', requireAuth, requireRole('Staff'), async (req, res) => 
             clockOut: null,
         })
 
+        emitChange('attendance.changed', {
+            branchId: row.branch,
+            userId: row.staff,
+            payload: { id: row._id },
+        })
         return res.status(201).json({ attendance: row })
     } catch (err) {
         console.error(err)
@@ -96,6 +102,11 @@ router.post('/clock-out', requireAuth, requireRole('Staff'), async (req, res) =>
 
         open.clockOut = new Date()
         await open.save()
+        emitChange('attendance.changed', {
+            branchId: open.branch,
+            userId: open.staff,
+            payload: { id: open._id },
+        })
 
         const durationMs = open.clockOut - open.clockIn
         const durationMinutes = Math.round(durationMs / 60000)

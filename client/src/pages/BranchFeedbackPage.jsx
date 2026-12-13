@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function BranchFeedbackPage() {
     const { token } = useAuth()
@@ -10,40 +11,43 @@ function BranchFeedbackPage() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
 
-    useEffect(() => {
-        async function load() {
-            setLoading(true)
-            setError('')
-            try {
-                const [aggRes, listRes] = await Promise.all([
-                    fetch(`${API_BASE_URL}/api/feedback/aggregates`, {
-                        headers: { Authorization: `Bearer ${token}` },
-                    }),
-                    fetch(`${API_BASE_URL}/api/feedback`, {
-                        headers: { Authorization: `Bearer ${token}` },
-                    }),
-                ])
-                const aggData = await aggRes.json().catch(() => ({}))
-                const listData = await listRes.json().catch(() => ({}))
-                if (!aggRes.ok) {
-                    setError(aggData.message || 'Failed to load ratings' )
-                    return
-                }
-                if (!listRes.ok) {
-                    setError(listData.message || 'Failed to load feedback' )
-                    return
-                }
-                setAverage(aggData.average ?? 0)
-                setCount(aggData.count ?? 0)
-                setFeedback(listData.feedback || [])
-            } catch (err) {
-                setError('Could not reach the server')
-            } finally {
-                setLoading(false)
+    async function load() {
+        setLoading(true)
+        setError('')
+        try {
+            const [aggRes, listRes] = await Promise.all([
+                fetch(`${API_BASE_URL}/api/feedback/aggregates`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                }),
+                fetch(`${API_BASE_URL}/api/feedback`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                }),
+            ])
+            const aggData = await aggRes.json().catch(() => ({}))
+            const listData = await listRes.json().catch(() => ({}))
+            if (!aggRes.ok) {
+                setError(aggData.message || 'Failed to load ratings')
+                return
             }
+            if (!listRes.ok) {
+                setError(listData.message || 'Failed to load feedback')
+                return
+            }
+            setAverage(aggData.average ?? 0)
+            setCount(aggData.count ?? 0)
+            setFeedback(listData.feedback || [])
+        } catch (err) {
+            setError('Could not reach the server')
+        } finally {
+            setLoading(false)
         }
+    }
+
+    useEffect(() => {
         load()
     }, [token])
+
+    useRealtime(['feedback.changed'], load)
 
     return (
         <main>

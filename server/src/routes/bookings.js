@@ -8,8 +8,25 @@ const { requireAuth, requireRole } = require('../middleware/auth')
 const { canAccessBranch } = require('../utils/branchAccess')
 const WorkOrder = require('../models/WorkOrder')
 const InventoryItem = require('../models/InventoryItem')
+const { emitChange } = require('../realtime/io')
 
 const router = express.Router()
+
+function notifyBooking(booking) {
+    emitChange('booking.changed', {
+        branchId: booking.branch,
+        userId: booking.customer,
+        payload: { id: booking._id },
+    })
+}
+
+function notifyWorkOrder(booking, workOrder) {
+    emitChange('workOrder.changed', {
+        branchId: booking.branch,
+        userId: booking.customer,
+        payload: { id: workOrder._id },
+    })
+}
 
 function overlaps(aStart, aEnd, bStart, bEnd) {
     return aStart < bEnd && bStart < aEnd
@@ -69,6 +86,7 @@ router.post('/', requireAuth, requireRole('Customer'), async (req, res) => {
             scheduledEnd,
             status: 'Pending',
         })
+        notifyBooking(booking)
 
         return res.status(201).json({ booking })
     } catch (err) {
@@ -190,6 +208,7 @@ router.patch(
 
             booking.status = status
             await booking.save()
+            notifyBooking(booking)
             return res.status(200).json({ booking })
         } catch (err) {
             if (err.name === 'ValidationError') {
@@ -250,6 +269,7 @@ router.patch('/:id/assign', requireAuth, requireRole('SuperAdmin', 'BranchManage
 
         booking.assignedStaff = staff._id
         await booking.save()
+        notifyBooking(booking)
 
         return res.status(200).json({ booking })
 
@@ -295,6 +315,7 @@ router.patch('/:id/cancel', requireAuth, requireRole('Customer', 'BranchManager'
 
         booking.status = 'Cancelled'
         await booking.save()
+        notifyBooking(booking)
         return res.status(200).json({ booking })
     } catch (err) {
         if (err.name === 'CastError') {
@@ -355,6 +376,7 @@ async (req, res) => {
         booking.scheduledStart = scheduledStart
         booking.scheduledEnd = scheduledEnd
         await booking.save()
+        notifyBooking(booking)
         return res.status(200).json({ booking }) 
     } catch (err) {
         if (err.name === 'CastError') {
@@ -399,6 +421,8 @@ router.post(
 
             booking.status = 'In Progress'
             await booking.save()
+            notifyWorkOrder(booking, workOrder)
+            notifyBooking(booking)
 
             return res.status(201).json({ workOrder, booking })
         } catch (err) {
@@ -500,10 +524,13 @@ router.patch(
             if (status === 'Completed') {
                 booking.status = 'Completed'
                 await booking.save()
+                notifyBooking(booking)
               } else if (status === 'Cancelled') {
                 booking.status = 'Cancelled'
                 await booking.save()
+                notifyBooking(booking)
               }
+            notifyWorkOrder(booking, workOrder)
               
               return res.status(200).json({ workOrder, booking })
         } catch (err) {
@@ -545,6 +572,7 @@ router.patch(
   
         workOrder.labourNotes = labourNotes
         await workOrder.save()
+        notifyWorkOrder(booking, workOrder)
         return res.status(200).json({ workOrder })
       } catch (err) {
         if (err.name === 'CastError') {
@@ -587,6 +615,7 @@ router.patch(
                 inventoryItem: inventoryItem || null,
             })
             await workOrder.save()
+            notifyWorkOrder(booking, workOrder)
             return res.status(200).json({ workOrder })
         } catch (err) {
             if (err.name === 'ValidationError') {
@@ -659,6 +688,12 @@ router.post(
   
         booking.status = 'Completed'
         await booking.save()
+        emitChange('inventory.changed', {
+            branchId: booking.branch,
+            payload: { id: booking._id },
+        })
+        notifyWorkOrder(booking, workOrder)
+        notifyBooking(booking)
   
         return res.status(200).json({ workOrder, booking })
       } catch (err) {
@@ -695,6 +730,7 @@ router.post(
   
         workOrder.paymentEligible = true
         await workOrder.save()
+        notifyWorkOrder(booking, workOrder)
         return res.status(200).json({ workOrder })
       } catch (err) {
         if (err.name === 'CastError') {

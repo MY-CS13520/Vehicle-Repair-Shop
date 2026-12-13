@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import { Link } from 'react-router-dom'
+import useRealtime  from '../realtime/useRealtime'
 
 function StaffJobsPage() {
     const { token } = useAuth()
@@ -9,30 +10,33 @@ function StaffJobsPage() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(true)
 
+    async function load() {
+      setLoading(true)
+      setError('')
+      try {
+          const res =await fetch(`${API_BASE_URL}/api/bookings`, {
+              headers: { Authorization: `Bearer ${token}` },
+          })
+          const data = await res.json().catch(() => ({}))
+          if (!res.ok) {
+              setError(data.message || 'Failed to load jobs')
+              setBookings([])
+              return
+          }
+          setBookings(data.bookings || [])
+      } catch (err) {
+          setError('Could not reach the server')
+          setBookings([])
+      } finally {
+          setLoading(false)
+      }
+  }
     useEffect(() => {
-        async function load() {
-            setLoading(true)
-            setError('')
-            try {
-                const res =await fetch(`${API_BASE_URL}/api/bookings`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                })
-                const data = await res.json().catch(() => ({}))
-                if (!res.ok) {
-                    setError(data.message || 'Failed to load jobs')
-                    setBookings([])
-                    return
-                }
-                setBookings(data.bookings || [])
-            } catch (err) {
-                setError('Could not reach the server')
-                setBookings([])
-            } finally {
-                setLoading(false)
-            }
-        }
-        load()
+      load()
     }, [token])
+    useRealtime(['booking.changed'], load)
+
+
     return (
         <main>
         <h1>My Jobs</h1>

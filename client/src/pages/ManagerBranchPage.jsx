@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth} from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function ManagerBranchPage() {
     const { token, user } = useAuth()
@@ -8,36 +9,39 @@ function ManagerBranchPage() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(true)
 
-    useEffect(() => {
-        async function load() {
-            if (!user?.branch) {
-                setError('No branch assigned')
-                setLoading(false)
+    async function load() {
+        if (!user?.branch) {
+            setError('No branch assigned')
+            setLoading(false)
+            return
+        }
+
+        setLoading(true)
+        setError('')
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/branches/${user.branch}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Failed to load branch')
+                setBranch(null)
                 return
             }
-
-            setLoading(true)
-            setError('')
-            try {
-                const res = await fetch(`${API_BASE_URL}/api/branches/${user.branch}`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                })
-                const data = await res.json().catch(() => ({}))
-                if (!res.ok) {
-                    setError(data.message || 'Failed to load branch')
-                    setBranch(null)
-                    return
-                }
-                setBranch(data.branch)
-            } catch (err) {
-                setError('Could not reach server')
-                setBranch(null)
-            } finally {
-                setLoading(false)
-            }
+            setBranch(data.branch)
+        } catch (err) {
+            setError('Could not reach server')
+            setBranch(null)
+        } finally {
+            setLoading(false)
         }
+    }
+
+    useEffect(() => {
         load()
     }, [token, user])
+
+    useRealtime(['branch.changed'], load)
     if (loading) {
         return (
             <main>

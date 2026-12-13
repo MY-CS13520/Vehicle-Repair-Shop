@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function ManagerJobDetailPage() {
     const { id } = useParams()
@@ -50,6 +51,30 @@ function ManagerJobDetailPage() {
         load()
     }, [id, token])
 
+    useRealtime(['booking.changed', 'user.changed'], load)
+
+    async function handleConfirm() {
+        setError('')
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/bookings/${id}/status`, {
+                method: 'PATCH',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ status: 'Confirmed' }),
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Confirm failed')
+                return
+            }
+            setBooking(data.booking)
+        } catch (err) {
+            setError('Could not reach the server')
+        }
+    }
+
     async function handleAssign(e) {
         e.preventDefault()
         setError('')
@@ -94,6 +119,13 @@ function ManagerJobDetailPage() {
           </p>
           <p>Notes: {booking.notes || '—'}</p>
           <p>Status: {booking.status}</p>
+          {booking.status === 'Pending' ? (
+            <p>
+              <button type="button" onClick={handleConfirm}>
+                Confirm
+              </button>
+            </p>
+          ) : null}
           <p>
             Assigned:{' '}
             {booking.assignedStaff ? String(booking.assignedStaff) : 'Unassigned'}

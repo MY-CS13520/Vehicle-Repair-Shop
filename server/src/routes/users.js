@@ -5,6 +5,7 @@ const { hashPassword } = require('../utils/password')
 const {toPublicUser} = require('../utils/user')
 const { requireAuth, requireRole} = require('../middleware/auth')
 const { canAccessBranch } = require('../utils/branchAccess')
+const { emitChange } = require('../realtime/io')
 
 const router = express.Router()
 
@@ -44,6 +45,11 @@ router.post('/', requireAuth, requireRole('SuperAdmin'), async(req, res) => {
 
         const user = await User.create({
             email,passwordHash,name,phone,role,branch,
+        })
+        emitChange('user.changed', {
+            branchId: user.branch,
+            userId: user._id,
+            payload: { id: user._id },
         })
 
         return res.status(201).json({ user: toPublicUser(user)})
@@ -110,6 +116,11 @@ router.patch('/:id/branch', requireAuth, requireRole('SuperAdmin'), async (req, 
 
         staff.branch = branch
         await staff.save()
+        emitChange('user.changed', {
+            branchId: staff.branch,
+            userId: staff._id,
+            payload: { id: staff._id },
+        })
 
         return res.status(200).json({ user: toPublicUser(staff)})
     } catch (err) {
@@ -165,6 +176,11 @@ router.patch('/:id', requireAuth, requireRole('SuperAdmin', 'BranchManager'), as
         if (name !== undefined) staff.name = name
 
         await staff.save()
+        emitChange('user.changed', {
+            branchId: staff.branch,
+            userId: staff._id,
+            payload: { id: staff._id },
+        })
         return res.status(200).json({ user: toPublicUser(staff) })
     } catch (err) {
         if (err.name === 'CastError') {

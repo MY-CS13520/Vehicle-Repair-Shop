@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function ServiceCatalogPage() {
     const { token } = useAuth()
@@ -8,30 +9,33 @@ function ServiceCatalogPage() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(true)
 
-    useEffect(() => {
-        async function load() {
-            setLoading(true)
-            setError('')
-            try {
-                const res = await fetch(`${API_BASE_URL}/api/services`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                })
-                const data = await res.json().catch(() => ({}))
-                if (!res.ok) {
-                    setError(data.message || 'Failed to load services')
-                    setServices([])
-                    return
-                }
-                setServices(data.services || [])
-            }catch (err) {
-                setError('Could not reach server')
+    async function load() {
+        setLoading(true)
+        setError('')
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/services`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Failed to load services')
                 setServices([])
-            }finally {
-                setLoading(false)
+                return
             }
+            setServices(data.services || [])
+        } catch (err) {
+            setError('Could not reach server')
+            setServices([])
+        } finally {
+            setLoading(false)
         }
+    }
+
+    useEffect(() => {
         load()
     }, [token])
+
+    useRealtime(['service.changed'], load)
     return (
         <main>
         <h1>Services</h1>

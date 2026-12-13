@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function InvoiceListPage() {
     const { token, user } = useAuth()
@@ -15,44 +16,46 @@ function InvoiceListPage() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
 
-    useEffect(() => {
-        async function load() {
-            setLoading(true)
-            setError('')
-            try {
-                const params = new URLSearchParams()
-                if (isAdmin && branchId) params.set('branch', branchId)
-                else if (isAdmin && region) params.set('region', region)
-                const query = params.toString() ? `?${params.toString()}` : ''
+    async function load() {
+        setLoading(true)
+        setError('')
+        try {
+            const params = new URLSearchParams()
+            if (isAdmin && branchId) params.set('branch', branchId)
+            else if (isAdmin && region) params.set('region', region)
+            const query = params.toString() ? `?${params.toString()}` : ''
 
+            const res = await fetch(`${API_BASE_URL}/api/invoices${query}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Failed to load invoices')
+                setInvoices([])
+                return
+            }
+            setInvoices(data.invoices || [])
 
-                const res = await fetch(`${API_BASE_URL}/api/invoices${query}`, {
+            if (isAdmin) {
+                const branchRes = await fetch(`${API_BASE_URL}/api/branches`, {
                     headers: { Authorization: `Bearer ${token}` },
                 })
-                const data = await res.json().catch(() => ({}))
-                if (!res.ok) {
-                    setError(data.message || 'Failed to load invoices')
-                    setInvoices([])
-                    return
-                }
-                setInvoices(data.invoices || [])
-
-                if (isAdmin) {
-                    const branchRes = await fetch(`${API_BASE_URL}/api/branches`, {
-                        headers: {Authorization: `Bearer ${token}` },
-                    })
-                    const branchData = await branchRes.json().catch(() => ({}))
-                    setBranches(branchData.branches || [])
-                }
-            } catch (err) {
-                setError('Could not reach the server')
-                setInvoices([])
-            } finally {
-                setLoading(false)
+                const branchData = await branchRes.json().catch(() => ({}))
+                setBranches(branchData.branches || [])
             }
+        } catch (err) {
+            setError('Could not reach the server')
+            setInvoices([])
+        } finally {
+            setLoading(false)
         }
+    }
+
+    useEffect(() => {
         load()
     }, [token, isAdmin, region, branchId])
+
+    useRealtime(['invoice.changed', 'payment.changed'], load)
 
     const shown = invoices.filter((inv) => {
         if (tab === 'All') return true

@@ -3,6 +3,7 @@ const InventoryItem = require('../models/InventoryItem')
 const { requireAuth, requireRole} = require('../middleware/auth')
 const { canAccessBranch } = require('../utils/branchAccess')
 const Branch = require('../models/Branch')
+const { emitChange } = require('../realtime/io')
 
 const router = express.Router()
 
@@ -41,6 +42,10 @@ router.post(
                 reorderThreshold: reorderThreshold !== undefined ? reorderThreshold : 5,
                 unitCost,
                 branch: branchId,
+            })
+            emitChange('inventory.changed', {
+                branchId: item.branch,
+                payload: { id: item._id },
             })
             return res.status(201).json({ item })
         } catch (err) {
@@ -165,6 +170,10 @@ router.patch(
             }
 
             await item.save()
+            emitChange('inventory.changed', {
+                branchId: item.branch,
+                payload: { id: item._id },
+            })
             return res.status(200).json({ item })
         } catch (err) {
             if (err.name == 'CastError') {
@@ -198,6 +207,10 @@ router.patch(
             if (unitCost !== undefined) item.unitCost = unitCost
 
             await item.save()
+            emitChange('inventory.changed', {
+                branchId: item.branch,
+                payload: { id: item._id },
+            })
             return res.status(200).json({ item })
         } catch (err) {
             if (err.name === 'ValidationError') {

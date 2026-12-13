@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function InventoryPage() {
   const { token, user } = useAuth()
@@ -59,6 +60,8 @@ function InventoryPage() {
   useEffect(() => {
     load()
   }, [token, isAdmin, region, branchId])
+
+  useRealtime(['inventory.changed'], load)
 
   async function handleCreate(e) {
     e.preventDefault()

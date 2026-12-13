@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function BookingDetailPage() {
   const { id } = useParams()
@@ -15,36 +16,39 @@ function BookingDetailPage() {
   const [comment, setComment] = useState('')
   const [saving, setSaving] = useState(false)  
 
-  useEffect(() => {
-    async function load() {
-      setLoading(true)
-      setError('')
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/bookings/${id}/tracking`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        const data = await res.json().catch(() => ({}))
-        if (!res.ok) {
-          setError(data.message || 'Failed to load booking')
-          setTracking(null)
-          return
-        }
-        setTracking(data.tracking)
-
-        const fbRes = await fetch(`${API_BASE_URL}/api/feedback`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        const fbData = await fbRes.json().catch(() => ({}))
-        setMine(fbData.feedback || [])        
-      } catch (err) {
-        setError('Could not reach server')
+  async function load() {
+    setLoading(true)
+    setError('')
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/bookings/${id}/tracking`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setError(data.message || 'Failed to load booking')
         setTracking(null)
-      } finally {
-        setLoading(false)
+        return
       }
+      setTracking(data.tracking)
+
+      const fbRes = await fetch(`${API_BASE_URL}/api/feedback`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const fbData = await fbRes.json().catch(() => ({}))
+      setMine(fbData.feedback || [])
+    } catch (err) {
+      setError('Could not reach server')
+      setTracking(null)
+    } finally {
+      setLoading(false)
     }
+  }
+
+  useEffect(() => {
     load()
   }, [id, token])
+
+  useRealtime(['booking.changed', 'workOrder.changed', 'feedback.changed'], load)
 
   async function handleCancel() {
     setError('')

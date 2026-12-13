@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function InvoiceDetailPage() {
     const { id } = useParams()
@@ -11,32 +12,33 @@ function InvoiceDetailPage() {
     const [loading, setLoading] = useState(true)
     const [paying, setPaying] = useState(false)
 
-    useEffect(() => {
-        async function load() {
-            setLoading(true)
-            setError('')
-            try {
-                const res = await fetch(`${API_BASE_URL}/api/invoices/${id}`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                })
-                const data = await res.json().catch(() => ({}))
-                if (!res.ok) {
-                    setError(data.message || 'Failed to load invoice')
-                    setInvoice(null)
-                    return
-                }
-                setInvoice(data.invoice)
-            } catch (err) {
-                setError('Could not reach the server')
+    async function load() {
+        setLoading(true)
+        setError('')
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/invoices/${id}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Failed to load invoice')
                 setInvoice(null)
-            } finally {
-                setLoading(false)
+                return
             }
+            setInvoice(data.invoice)
+        } catch (err) {
+            setError('Could not reach the server')
+            setInvoice(null)
+        } finally {
+            setLoading(false)
         }
+    }
 
-        
+    useEffect(() => {
         load()
     }, [id, token])
+
+    useRealtime(['invoice.changed', 'payment.changed'], load)
 
     async function handlePay() {
         setError('')

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 const NEXT = {
     Open: ['InProgress', 'Cancelled'],
@@ -32,8 +33,12 @@ function StaffJobDetailPage() {
             })
             const data = await res.json().catch(() => ({}))
             if (!res.ok) {
-                setError(data.message || 'Failed to load job')
                 setWorkOrder(null)
+                if (res.status === 404) {
+                    setError('')
+                    return
+                }
+                setError(data.message || 'Failed to load job')
                 return
             }
             setWorkOrder(data.workOrder)
@@ -60,6 +65,27 @@ function StaffJobDetailPage() {
     useEffect(() => {
         load()
     }, [id, token])
+
+    useRealtime(['workOrder.changed', 'booking.changed', 'inventory.changed'], load)
+
+    async function handleStart() {
+        setError('')
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/bookings/${id}/work-order`, {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Could not start job')
+                return
+            }
+            setWorkOrder(data.workOrder)
+            setLabourNotes(data.workOrder.labourNotes || '')
+        } catch (err) {
+            setError('Could not reach the server')
+        }
+    }
 
     async function handleStatus(status) {
         setError('')
@@ -158,8 +184,14 @@ function StaffJobDetailPage() {
         return (
             <main>
                 <h1>Job</h1>
-                <p>{error || 'No work order'}</p>
-                <Link to="/staff/jobs">Back to jobs</Link>
+                <p>
+                    <Link to="/staff/jobs">Back to jobs</Link>
+                </p>
+                <p>No work order yet. The booking must be Confirmed, then start the job.</p>
+                {error ? <p>{error}</p> : null}
+                <button type="button" onClick={handleStart}>
+                    Start job
+                </button>
             </main>
         )
     }

@@ -1,6 +1,7 @@
 const express = require('express')
 const ServiceType = require('../models/ServiceType')
 const { requireAuth, requireRole } = require('../middleware/auth')
+const { emitAll } = require('../realtime/io')
 
 const router = express.Router()
 
@@ -37,6 +38,7 @@ router.post('/', requireAuth, requireRole('SuperAdmin'), async (req, res) => {
             estimatedDurationMinutes,
             isActive: isActive !== undefined ? isActive : true,
         })
+        emitAll('service.changed', { id: service._id })
         return res.status(201).json({ service })
     } catch (err) {
         console.error(err)
@@ -61,6 +63,7 @@ router.patch('/:id', requireAuth, requireRole('SuperAdmin'), async (req, res) =>
         if (isActive !== undefined) service.isActive = isActive
 
         await service.save()
+        emitAll('service.changed', { id: service._id })
         return res.status(200).json({ service})
     } catch (err) {
         console.error(err)

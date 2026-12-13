@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth} from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function VehicleManagerPage(){
     const { token } = useAuth()
@@ -37,6 +38,8 @@ function VehicleManagerPage(){
     useEffect(() => {
         load()
     }, [token])
+
+    useRealtime(['vehicle.changed'], load)
 
     async function handleAdd(e) {
         e.preventDefault()

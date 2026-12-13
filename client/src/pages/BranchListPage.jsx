@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import { Link } from 'react-router-dom'
+import useRealtime from '../realtime/useRealtime'
 
 function BranchListPage() {
     const { token } = useAuth()
@@ -10,31 +11,34 @@ function BranchListPage() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(true)
 
-    useEffect(() => {
-        async function load() {
-            setLoading(true)
-            setError('')
-            try {
-                const query = region ? `?region=${encodeURIComponent(region)}` : ''
-                const res = await fetch(`${API_BASE_URL}/api/branches${query}`,{
-                    headers: { Authorization: `Bearer ${token}` },
-                })
-                const data = await res.json().catch(() => ({}))
-                if (!res.ok) {
-                    setError(data.message || 'Failed to load branches')
-                    setBranches([])
-                    return
-                }
-                setBranches(data.branches || [])
-            } catch (err) {
-                setError('Could not reach server')
+    async function load() {
+        setLoading(true)
+        setError('')
+        try {
+            const query = region ? `?region=${encodeURIComponent(region)}` : ''
+            const res = await fetch(`${API_BASE_URL}/api/branches${query}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Failed to load branches')
                 setBranches([])
-            } finally {
-                setLoading(false)
+                return
             }
+            setBranches(data.branches || [])
+        } catch (err) {
+            setError('Could not reach server')
+            setBranches([])
+        } finally {
+            setLoading(false)
         }
+    }
+
+    useEffect(() => {
         load()
     }, [token, region])
+
+    useRealtime(['branch.changed'], load)
 
     return (
         <main>

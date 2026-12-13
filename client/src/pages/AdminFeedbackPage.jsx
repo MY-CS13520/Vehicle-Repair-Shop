@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function AdminFeedbackPage() {
     const { token } = useAuth()
@@ -10,39 +11,42 @@ function AdminFeedbackPage() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
 
-    useEffect(() => {
-        async function load() {
-            setLoading(true)
-            setError('')
-            try {
-                const [branchRes, fbRes] = await Promise.all([
-                    fetch(`${API_BASE_URL}/api/branches`, {
-                        headers: { Authorization: `Bearer ${token}` },
-                    }),
-                    fetch(`${API_BASE_URL}/api/feedback`, {
-                        headers: { Authorization: `Bearer ${token}` },
-                    }),
-                ])
-                const branchData = await branchRes.json().catch(() => ({}))
-                const fbData = await fbRes.json().catch(() => ({}))
-                if (!branchRes.ok) {
-                    setError(branchData.message || 'Failed to load branches')
-                    return
-                }
-                if (!fbRes.ok) {
-                    setError(fbData.message || 'Failed to load feedback')
-                    return
-                }
-                setBranches(branchData.branches || [])
-                setFeedback(fbData.feedback || [])
-            } catch (err) {
-                setError('Could not reach the server')
-            } finally {
-                setLoading(false)
+    async function load() {
+        setLoading(true)
+        setError('')
+        try {
+            const [branchRes, fbRes] = await Promise.all([
+                fetch(`${API_BASE_URL}/api/branches`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                }),
+                fetch(`${API_BASE_URL}/api/feedback`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                }),
+            ])
+            const branchData = await branchRes.json().catch(() => ({}))
+            const fbData = await fbRes.json().catch(() => ({}))
+            if (!branchRes.ok) {
+                setError(branchData.message || 'Failed to load branches')
+                return
             }
+            if (!fbRes.ok) {
+                setError(fbData.message || 'Failed to load feedback')
+                return
+            }
+            setBranches(branchData.branches || [])
+            setFeedback(fbData.feedback || [])
+        } catch (err) {
+            setError('Could not reach the server')
+        } finally {
+            setLoading(false)
         }
+    }
+
+    useEffect(() => {
         load()
     }, [token])
+
+    useRealtime(['feedback.changed', 'branch.changed'], load)
 
     const shown = region    
         ? branches.filter((b) => b.region === region)

@@ -1,7 +1,9 @@
 require('dotenv').config();
 
+const http = require('http');
 const express = require('express');
 const cors = require('cors');
+const { attachIo } = require('./realtime/io')
 const connectDB = require('./config/db')
 const authRoutes = require('./routes/auth')
 const meRoutes = require('./routes/me')
@@ -76,11 +78,11 @@ app.get(
 async function start(){
   try{
     await connectDB();
-    app.listen(PORT, ()=>{
+    const server = http.createServer(app)
+    attachIo(server, CLIENT_URL)
+    server.listen(PORT, ()=>{
       console.log(`Server listening on port ${PORT}`);
     })
-
-    
   }catch(error){
     console.error('Error starting the server:', error);
     process.exit(1);

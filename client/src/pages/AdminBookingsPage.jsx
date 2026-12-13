@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function AdminBookingsPage() {
   const { token } = useAuth()
@@ -11,38 +12,41 @@ function AdminBookingsPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    async function load() {
-      setLoading(true)
-      setError('')
-      try {
-        const query = branchId ? `?branch=${encodeURIComponent(branchId)}` : ''
-        const [bookRes, branchRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/api/bookings${query}`, {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-          fetch(`${API_BASE_URL}/api/branches`, {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-        ])
-        const bookData = await bookRes.json().catch(() => ({}))
-        const branchData = await branchRes.json().catch(() => ({}))
-        if (!bookRes.ok) {
-          setError(bookData.message || 'Failed to load bookings')
-          setBookings([])
-          return
-        }
-        setBookings(bookData.bookings || [])
-        setBranches(branchData.branches || [])
-      } catch (err) {
-        setError('Could not reach the server')
+  async function load() {
+    setLoading(true)
+    setError('')
+    try {
+      const query = branchId ? `?branch=${encodeURIComponent(branchId)}` : ''
+      const [bookRes, branchRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/bookings${query}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch(`${API_BASE_URL}/api/branches`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ])
+      const bookData = await bookRes.json().catch(() => ({}))
+      const branchData = await branchRes.json().catch(() => ({}))
+      if (!bookRes.ok) {
+        setError(bookData.message || 'Failed to load bookings')
         setBookings([])
-      } finally {
-        setLoading(false)
+        return
       }
+      setBookings(bookData.bookings || [])
+      setBranches(branchData.branches || [])
+    } catch (err) {
+      setError('Could not reach the server')
+      setBookings([])
+    } finally {
+      setLoading(false)
     }
+  }
+
+  useEffect(() => {
     load()
   }, [token, branchId])
+
+  useRealtime(['booking.changed', 'branch.changed'], load)
 
   const nameById = Object.fromEntries(
     branches.map((b) => [String(b._id), b.name])

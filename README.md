@@ -75,6 +75,10 @@ npm run dev
 
 Open `http://localhost:5173/login`.
 
+## Real-time (Socket.IO)
+
+Sockets share the API port (`5000`). After login the client sends the same JWT in `handshake.auth.token`. Unauthorized connections are rejected. Open pages refetch on domain events (`booking.changed`, `inventory.changed`, and so on); REST remains the source of truth.
+
 ## Stripe (test)
 
 Live Checkout is optional until keys are valid.

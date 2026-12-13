@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import { Link } from 'react-router-dom'
+import useRealtime from '../realtime/useRealtime'
 
 function StaffDirectoryPage() {
     const { token, user } = useAuth()
@@ -14,32 +15,35 @@ function StaffDirectoryPage() {
 
     
 
-    useEffect(() => {
-        async function load() {
-            setLoading(true)
-            setError('')
-            try {
-                const query =
-                    isAdmin && region ? `?region=${encodeURIComponent(region)}` : ''
-                const res = await fetch(`${API_BASE_URL}/api/users${query}`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                })
-                const data = await res.json().catch(() => ({}))
-                if (!res.ok) {
-                    setError(data.message || 'Failed to load staff')
-                    setUsers([])
-                    return
-                }
-                setUsers(data.users || [])
-            } catch (err) {
-                setError('Could not reach server')
+    async function load() {
+        setLoading(true)
+        setError('')
+        try {
+            const query =
+                isAdmin && region ? `?region=${encodeURIComponent(region)}` : ''
+            const res = await fetch(`${API_BASE_URL}/api/users${query}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Failed to load staff')
                 setUsers([])
-            } finally {
-                setLoading(false)
+                return
             }
+            setUsers(data.users || [])
+        } catch (err) {
+            setError('Could not reach server')
+            setUsers([])
+        } finally {
+            setLoading(false)
         }
+    }
+
+    useEffect(() => {
         load()
     }, [token, region, isAdmin])
+
+    useRealtime(['user.changed'], load)
 
     return (
         <main>

@@ -9,6 +9,7 @@ const { canAccessBranch } = require('../utils/branchAccess')
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
 const Payment = require('../models/Payment')
 const Branch = require('../models/Branch')
+const { emitChange } = require('../realtime/io')
 
 const router = express.Router()
 
@@ -88,6 +89,11 @@ router.post(
             status: 'Unpaid',
            })
 
+           emitChange('invoice.changed', {
+            branchId: invoice.branch,
+            userId: invoice.customer,
+            payload: { id: invoice._id },
+           })
            return res.status(201).json({ invoice })
         } catch (err) {
             if (err.name === 'CastError') {
@@ -203,13 +209,18 @@ router.post(
                 metadata: { invoiceId: String(invoice._id) },
             })
 
-            await Payment.create({
+            const payment = await Payment.create({
                 customer: invoice.customer,
                 booking: invoice.booking,
                 invoice: invoice._id,
                 amount: invoice.total,
                 status: 'Pending',
                 stripePaymentSessionId: session.id,
+            })
+            emitChange('payment.changed', {
+                branchId: invoice.branch,
+                userId: invoice.customer,
+                payload: { id: payment._id },
             })
 
             return res.status(201).json({

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth} from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function BranchDetailPage() {
     const { id } = useParams()
@@ -10,30 +11,33 @@ function BranchDetailPage() {
     const[error, setError] = useState('')
     const[loading, setLoading] = useState(true)
 
-    useEffect(() => {
-        async function load() {
-            setLoading(true)
-            setError('')
-            try {
-                const res = await fetch(`${API_BASE_URL}/api/branches/${id}`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                })
-                const data = await res.json().catch(() => ({}))
-                if (!res.ok) {
-                    setError(data.message || 'Failed to load branch')
-                    setBranch(null)
-                    return
-                }
-                setBranch(data.branch)
-            } catch (err) {
-                setError('Could not reach server')
+    async function load() {
+        setLoading(true)
+        setError('')
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/branches/${id}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Failed to load branch')
                 setBranch(null)
-            }finally {
-                setLoading(false)
+                return
             }
+            setBranch(data.branch)
+        } catch (err) {
+            setError('Could not reach server')
+            setBranch(null)
+        } finally {
+            setLoading(false)
         }
+    }
+
+    useEffect(() => {
         load()
     }, [id, token])
+
+    useRealtime(['branch.changed'], load)
 
     if (loading) {
         return (

@@ -36,12 +36,14 @@ import MyPayslipsPage from './pages/MyPayslipsPage'
 import MyFeedbackPage from './pages/MyFeedbackPage'
 import BranchFeedbackPage from './pages/BranchFeedbackPage'
 import AdminFeedbackPage from './pages/AdminFeedbackPage'
+import { SocketProvider } from './realtime/SocketContext'
 import './App.css'
 
 
 function App() {
   return (
     <AuthProvider>
+      <SocketProvider>
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
@@ -518,6 +520,7 @@ function App() {
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>
+      </SocketProvider>
     </AuthProvider>
   )
 }

@@ -5,6 +5,7 @@ const { requireAuth, requireRole } = require('../middleware/auth')
 const { canAccessBranch } = require('../utils/branchAccess')
 const Payslip = require('../models/Payslip')
 const Branch = require('../models/Branch')
+const { emitChange } = require('../realtime/io')
 
 const router = express.Router()
 
@@ -104,6 +105,11 @@ router.post(
                 status: 'Draft',
             })
 
+            emitChange('payroll.changed', {
+                branchId: payslip.branch,
+                userId: payslip.staff,
+                payload: { id: payslip._id },
+            })
             return res.status(201).json({ payslip })
         } catch (err) {
             if (err.name === 'CastError') {
@@ -172,6 +178,11 @@ router.patch(
 
             payslip.status = 'Paid'
             await payslip.save()
+            emitChange('payroll.changed', {
+                branchId: payslip.branch,
+                userId: payslip.staff,
+                payload: { id: payslip._id },
+            })
             return res.status(200).json({ payslip })
         } catch (err) {
             if (err.name == 'CastError') {
@@ -202,6 +213,11 @@ router.patch(
 
             payslip.status = 'Approved'
             await payslip.save()
+            emitChange('payroll.changed', {
+                branchId: payslip.branch,
+                userId: payslip.staff,
+                payload: { id: payslip._id },
+            })
             return res.status(200).json({ payslip })
         } catch (err) {
             if (err.name === 'CastError') {

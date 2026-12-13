@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function AdminHomePage() {
     const { token } = useAuth()
@@ -12,38 +13,44 @@ function AdminHomePage() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
 
-    useEffect(() => {
-        async function load() {
-            setLoading(true)
-            setError('')
-            try {
-                const headers = { Authorization: `Bearer ${token}` }
-                const [bRes, iRes, pRes, fRes] = await Promise.all([
-                    fetch(`${API_BASE_URL}/api/branches`, { headers }),
-                    fetch(`${API_BASE_URL}/api/invoices`, { headers }),
-                    fetch(`${API_BASE_URL}/api/payroll/payslips`, { headers }),
-                    fetch(`${API_BASE_URL}/api/feedback/aggregates`, { headers }),
-                ])
-                const bData = await bRes.json().catch(() => ({}))
-                const iData = await iRes.json().catch(() => ({}))
-                const pData = await pRes.json().catch(() => ({}))
-                const fData = await fRes.json().catch(() => ({}))
-                if (!bRes.ok || !iRes.ok || !pRes.ok || !fRes.ok) {
-                    setError('Failed to load the dashboard')
-                    return
-                }
-                setBranches(bData.branches || [])
-                setInvoices(iData.invoices || [])
-                setPayslips(pData.payslips || [])
-                setAverage(fData.average ?? 0)
-            } catch (err) {
-                setError('Could not reach the server')
-            } finally {
-                setLoading(false)
+    async function load() {
+        setLoading(true)
+        setError('')
+        try {
+            const headers = { Authorization: `Bearer ${token}` }
+            const [bRes, iRes, pRes, fRes] = await Promise.all([
+                fetch(`${API_BASE_URL}/api/branches`, { headers }),
+                fetch(`${API_BASE_URL}/api/invoices`, { headers }),
+                fetch(`${API_BASE_URL}/api/payroll/payslips`, { headers }),
+                fetch(`${API_BASE_URL}/api/feedback/aggregates`, { headers }),
+            ])
+            const bData = await bRes.json().catch(() => ({}))
+            const iData = await iRes.json().catch(() => ({}))
+            const pData = await pRes.json().catch(() => ({}))
+            const fData = await fRes.json().catch(() => ({}))
+            if (!bRes.ok || !iRes.ok || !pRes.ok || !fRes.ok) {
+                setError('Failed to load the dashboard')
+                return
             }
+            setBranches(bData.branches || [])
+            setInvoices(iData.invoices || [])
+            setPayslips(pData.payslips || [])
+            setAverage(fData.average ?? 0)
+        } catch (err) {
+            setError('Could not reach the server')
+        } finally {
+            setLoading(false)
         }
+    }
+
+    useEffect(() => {
         load()
     }, [token])
+
+    useRealtime(
+        ['branch.changed', 'invoice.changed', 'payroll.changed', 'feedback.changed'],
+        load,
+    )
 
     const byRegion = {}
     for (const b of branches) {

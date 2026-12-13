@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function MyPayslipsPage() {
   const { token } = useAuth()
@@ -8,30 +9,33 @@ function MyPayslipsPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => {
-    async function load() {
-      setLoading(true)
-      setError('')
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/payroll/payslips`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        const data = await res.json().catch(() => ({}))
-        if (!res.ok) {
-          setError(data.message || 'Failed to load payslips')
-          setPayslips([])
-          return
-        }
-        setPayslips(data.payslips || [])
-      } catch (err) {
-        setError('Could not reach the server')
+  async function load() {
+    setLoading(true)
+    setError('')
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/payroll/payslips`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setError(data.message || 'Failed to load payslips')
         setPayslips([])
-      } finally {
-        setLoading(false)
+        return
       }
+      setPayslips(data.payslips || [])
+    } catch (err) {
+      setError('Could not reach the server')
+      setPayslips([])
+    } finally {
+      setLoading(false)
     }
+  }
+
+  useEffect(() => {
     load()
   }, [token])
+
+  useRealtime(['payroll.changed'], load)
 
   return (
     <main>

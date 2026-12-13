@@ -3,6 +3,7 @@ const Feedback = require('../models/Feedback')
 const Booking = require('../models/Booking')
 const Branch = require('../models/Branch')
 const { requireAuth, requireRole } = require('../middleware/auth')
+const { emitChange } = require('../realtime/io')
 
 const router = express.Router()
 
@@ -40,6 +41,11 @@ router.post(
                 staff: booking.assignedStaff || null,
                 score,
                 comment: comment || null,
+            })
+            emitChange('feedback.changed', {
+                branchId: feedback.branch,
+                userId: feedback.customer,
+                payload: { id: feedback._id },
             })
 
             return res.status(200).json({ feedback })

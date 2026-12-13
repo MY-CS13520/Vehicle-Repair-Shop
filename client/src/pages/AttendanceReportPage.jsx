@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function AttendanceReportPage() {
     const { token } = useAuth()
@@ -10,33 +11,36 @@ function AttendanceReportPage() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(true)
 
-    useEffect(() => {
-        async function load() {
-            setLoading(true)
-            setError('')
-            try {
-                const params = new URLSearchParams()
-                if (from) params.set('from', from)
-                if (to) params.set('to', to)
-                const q = params.toString() ? `?${params}` : ''
-                const res = await fetch(`${API_BASE_URL}/api/attendance${q}`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                })
-                const data = await res.json().catch(() => ({}))
-                if (!res.ok) {
-                    setError(data.message || 'Failed to load attendance' )
-                    setRows([])
-                    return
-                }    
-                setRows(data.attendance || [])
-            } catch (err) {
-                setError('Could not reach server')
-            } finally {
-                setLoading(false)
+    async function load() {
+        setLoading(true)
+        setError('')
+        try {
+            const params = new URLSearchParams()
+            if (from) params.set('from', from)
+            if (to) params.set('to', to)
+            const q = params.toString() ? `?${params}` : ''
+            const res = await fetch(`${API_BASE_URL}/api/attendance${q}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Failed to load attendance')
+                setRows([])
+                return
             }
+            setRows(data.attendance || [])
+        } catch (err) {
+            setError('Could not reach server')
+        } finally {
+            setLoading(false)
         }
+    }
+
+    useEffect(() => {
         load()
     }, [token, from, to])
+
+    useRealtime(['attendance.changed'], load)
     return (
         <main>
           <h1>Attendance</h1>

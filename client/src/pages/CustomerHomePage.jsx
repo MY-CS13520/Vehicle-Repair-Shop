@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function CustomerHomePage() {
     const { token } = useAuth()
@@ -11,36 +12,38 @@ function CustomerHomePage() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
 
-    useEffect(() => {
-        async function load() {
-            setLoading(true)
-            setError('')
-            try {
-                const headers = { Authorization: `Bearer ${token}` }
-                const [bRes, iRes, fRes] = await Promise.all([
-                    fetch(`${API_BASE_URL}/api/bookings`, { headers }),
-                    fetch(`${API_BASE_URL}/api/invoices`, { headers }),
-                    fetch(`${API_BASE_URL}/api/feedback`, { headers }),
-                ])
-                const bData = await bRes.json().catch(() => ({}))
-                const iData = await iRes.json().catch(() => ({}))
-                const fData = await fRes.json().catch(() => ({}))
-                if (!bRes.ok || !iRes.ok || !fRes.ok) {
-                    setError('Failed to load the dashboard')
-                    return
-                }
-                setBookings(bData.bookings || [])
-                setInvoices(iData.invoices || [])
-                setFeedback(fData.feedback || [])
-
-            } catch (err) {
-                setError('Could not reach the server')
-            } finally {
-                setLoading(false)
+    async function load() {
+        setLoading(true)
+        setError('')
+        try {
+            const headers = { Authorization: `Bearer ${token}` }
+            const [bRes, iRes, fRes] = await Promise.all([
+                fetch(`${API_BASE_URL}/api/bookings`, { headers }),
+                fetch(`${API_BASE_URL}/api/invoices`, { headers }),
+                fetch(`${API_BASE_URL}/api/feedback`, { headers }),
+            ])
+            const bData = await bRes.json().catch(() => ({}))
+            const iData = await iRes.json().catch(() => ({}))
+            const fData = await fRes.json().catch(() => ({}))
+            if (!bRes.ok || !iRes.ok || !fRes.ok) {
+                setError('Failed to load the dashboard')
+                return
             }
+            setBookings(bData.bookings || [])
+            setInvoices(iData.invoices || [])
+            setFeedback(fData.feedback || [])
+        } catch (err) {
+            setError('Could not reach the server')
+        } finally {
+            setLoading(false)
         }
+    }
+
+    useEffect(() => {
         load()
     }, [token])
+
+    useRealtime(['booking.changed', 'invoice.changed', 'feedback.changed'], load)
 
     const upcoming = bookings.filter(
         (b) => b.status === 'Pending' || b.status === 'Confirmed',

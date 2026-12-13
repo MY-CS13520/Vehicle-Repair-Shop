@@ -3,6 +3,7 @@ const User = require('../models/User')
 const { requireAuth} = require('../middleware/auth')
 const { toPublicUser} = require('../utils/user')
 const { hashPassword, verifyPassword} = require('../utils/password')
+const { emitChange } = require('../realtime/io')
 
 const router = express.Router()
 
@@ -61,6 +62,11 @@ router.patch('/me', requireAuth, async(req, res) => {
             user.passwordHash = await hashPassword(newPassword)
         }
         await user.save()
+        emitChange('user.changed', {
+            branchId: user.branch,
+            userId: user._id,
+            payload: { id: user._id },
+        })
         return res.status(200).json({ user: toPublicUser(user) })
     } catch (error) {
         if (error.code === 11000) {

@@ -1,6 +1,7 @@
 const express = require('express')
 const Vehicle = require('../models/Vehicle') 
 const { requireAuth, requireRole } = require('../middleware/auth')
+const { emitChange } = require('../realtime/io')
 
 const router = express.Router()
 
@@ -20,6 +21,10 @@ router.post('/', requireAuth, requireRole('Customer'), async (req, res) => {
             year,
             plate,
             vin,
+        })
+        emitChange('vehicle.changed', {
+            userId: vehicle.customer,
+            payload: { id: vehicle._id },
         })
         return res.status(201).json({ vehicle })
     } catch (err) {
@@ -75,6 +80,10 @@ router.patch('/:id', requireAuth, requireRole('Customer'), async (req, res) => {
         if (vin !== undefined) vehicle.vin = vin
 
         await vehicle.save()
+        emitChange('vehicle.changed', {
+            userId: vehicle.customer,
+            payload: { id: vehicle._id },
+        })
         return res.status(200).json({ vehicle })
     } catch (err) {
         console.error(err)
@@ -91,7 +100,13 @@ router.delete('/:id', requireAuth, requireRole('Customer'), async (req, res) => 
       if (String(vehicle.customer) !== String(req.user._id)) {
         return res.status(403).json({ message: 'Forbidden' })
       }
+      const customerId = vehicle.customer
+      const vehicleId = vehicle._id
       await vehicle.deleteOne()
+      emitChange('vehicle.changed', {
+            userId: customerId,
+            payload: { id: vehicleId },
+      })
       return res.status(200).json({ ok: true })
     } catch (err) {
       if (err.name === 'CastError') {

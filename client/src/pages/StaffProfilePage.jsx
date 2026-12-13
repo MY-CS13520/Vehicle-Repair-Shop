@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import useRealtime from '../realtime/useRealtime'
 
 function StaffProfilePage() {
     const { id } = useParams()
@@ -21,32 +22,34 @@ function StaffProfilePage() {
     const [hourlyRate, setHourlyRate] = useState('0')
     const [commissionRate, setCommissionRate] = useState('0')
 
-    useEffect(() => {
-        async function load() {
-            try {
-                const res = await fetch(`${API_BASE_URL}/api/users/${id}`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                })
-                const data = await res.json().catch(() => ({}))
-                if (!res.ok) {
-                    setError(data.message || 'Failed to load staff')
-                    return
-                }
-                const u = data.user
-                setName(u.name || '')
-                setPhone(u.phone || '')
-                setSkills((u.skills || []).join(', '))
-                setIsActive(u.isActive !== false)
-                setBranch(u.branch ? String(u.branch) : '')
-                setHourlyRate(String(u.hourlyRate ?? 0))
-                setCommissionRate(String(u.commissionRate ?? 0))
-
-            } catch (err) {
-                setError('Could not reach the server')
+    async function load() {
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/users/${id}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) {
+                setError(data.message || 'Failed to load staff')
+                return
             }
+            const u = data.user
+            setName(u.name || '')
+            setPhone(u.phone || '')
+            setSkills((u.skills || []).join(', '))
+            setIsActive(u.isActive !== false)
+            setBranch(u.branch ? String(u.branch) : '')
+            setHourlyRate(String(u.hourlyRate ?? 0))
+            setCommissionRate(String(u.commissionRate ?? 0))
+        } catch (err) {
+            setError('Could not reach the server')
         }
+    }
+
+    useEffect(() => {
         load()
     }, [id, token])
+
+    useRealtime(['user.changed', 'branch.changed'], load)
 
     useEffect(() => {
       if (!isAdmin) return
