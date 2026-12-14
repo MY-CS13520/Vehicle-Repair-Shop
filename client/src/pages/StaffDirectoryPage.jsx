@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import { Link } from 'react-router-dom'
 import useRealtime from '../realtime/useRealtime'
+import PageHeading from '../components/PageHeading'
 
 function StaffDirectoryPage() {
     const { token, user } = useAuth()
@@ -47,7 +48,7 @@ function StaffDirectoryPage() {
 
     return (
         <main>
-        <h1>Staff</h1>
+        <PageHeading title="Staff" />
         {isAdmin ? (
           <div>
             <label htmlFor="region">Region</label>

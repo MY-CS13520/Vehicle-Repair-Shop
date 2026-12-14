@@ -6,14 +6,14 @@ main {
   text-align: center;
   gap: 0.5rem;
   margin: 0;
-  background: #f3f1ec;
-  color: #1a1a1a;
+  background: var(--pit-bg);
+  color: var(--pit-ink);
 }
 
 h1 {
   margin: 0;
   font-size: 2.5rem;
-  color: #1a1a1a;
+  color: var(--pit-ink);
 }
 
 p {

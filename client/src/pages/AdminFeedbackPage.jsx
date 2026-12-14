@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import useRealtime from '../realtime/useRealtime'
+import PageHeading from '../components/PageHeading'
 
 function AdminFeedbackPage() {
     const { token } = useAuth()
@@ -68,7 +69,7 @@ function AdminFeedbackPage() {
 
     return (
         <main>
-        <h1>Ratings</h1>
+        <PageHeading title="Ratings" />
         <div>
           <label htmlFor="region">Region</label>
           <select

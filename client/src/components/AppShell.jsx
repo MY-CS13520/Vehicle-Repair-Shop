@@ -1,5 +1,6 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import './appShell.css'
 
 const NAV_BY_ROLE = {
     Customer: [
@@ -41,30 +42,87 @@ const NAV_BY_ROLE = {
     ],
 }
 
+function withExactMatch(links) {
+    return links.map((link) => ({
+        ...link,
+        end: links.some(
+            (other) =>
+                other.to !== link.to && other.to.startsWith(`${link.to}/`),
+        ),
+    }))
+}
+
 function AppShell({ children }) {
     const { user, logout } = useAuth()
     const navigate = useNavigate()
     const links = NAV_BY_ROLE[user.role] || []
+    const commandCenter = user.role === 'SuperAdmin'
 
     function handleLogout() {
         logout()
         navigate('/login', { replace: true })
     }
 
+    if (!commandCenter) {
+        return (
+            <div>
+                <header>
+                    <p>
+                        {user.name} - {user.role}
+                    </p>
+                    <nav>
+                        {links.map((link) => (
+                            <Link
+                                key={link.label}
+                                to={link.to}
+                                style={{ marginRight: '1rem' }}
+                            >
+                                {link.label}
+                            </Link>
+                        ))}
+                        <button type="button" onClick={handleLogout}>
+                            Logout
+                        </button>
+                    </nav>
+                </header>
+                {children}
+            </div>
+        )
+    }
+
+    const adminLinks = withExactMatch(links)
+
     return (
-        <div>
-            <header>
-                <p>{user.name} - {user.role}</p>
-                <nav>
-                    {links.map((link) => (
-                        <Link key={link.label} to={link.to} style={{ marginRight: '1rem' }} >
-                        {link.label}
-                        </Link>
+        <div className="app-shell">
+            <header className="app-header">
+                <p className="app-header__brand">
+                    Pit <span className="app-header__mark">lane</span>
+                </p>
+                <nav className="app-header__nav" aria-label="Primary">
+                    {adminLinks.map((link) => (
+                        <NavLink
+                            key={link.label}
+                            to={link.to}
+                            end={link.end}
+                            className="app-header__link"
+                        >
+                            {link.label}
+                        </NavLink>
                     ))}
-                    <button type="button" onClick={handleLogout}>
-                        Logout
-                    </button>
                 </nav>
+                <div className="app-header__aside">
+                    <div className="app-header__identity">
+                        <span className="app-header__name">{user.name}</span>
+                        <span className="app-header__role">{user.role}</span>
+                    </div>
+                    <button
+                        type="button"
+                        className="app-header__logout"
+                        onClick={handleLogout}
+                    >
+                        Log out
+                    </button>
+                </div>
             </header>
             {children}
         </div>

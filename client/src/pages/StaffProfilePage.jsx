@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import useRealtime from '../realtime/useRealtime'
+import PageHeading from '../components/PageHeading'
 
 function StaffProfilePage() {
     const { id } = useParams()
@@ -117,7 +118,7 @@ function StaffProfilePage() {
 
     return (
         <main>
-          <h1>Edit staff</h1>
+          <PageHeading title="Edit staff" />
           <p>
             <Link to={listPath}>Back to list</Link>
           </p>

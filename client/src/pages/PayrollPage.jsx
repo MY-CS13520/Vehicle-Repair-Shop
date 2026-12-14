@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import useRealtime from '../realtime/useRealtime'
+import PageHeading from '../components/PageHeading'
 
 function PayrollPage() {
     const { token, user } = useAuth()
@@ -123,7 +124,7 @@ function PayrollPage() {
 
     return (
         <main>
-        <h1>Payroll</h1>
+        <PageHeading title="Payroll" />
         {isAdmin ? (
           <div>
             <label htmlFor="region">Region</label>
