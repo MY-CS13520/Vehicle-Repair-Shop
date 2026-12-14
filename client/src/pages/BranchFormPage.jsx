@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
+import PageHeading from '../components/PageHeading'
 
 function BranchFormPage() {
     const { id } = useParams()
@@ -90,7 +91,7 @@ function BranchFormPage() {
 
     return (
         <main>
-        <h1>{isEdit ? 'Edit Branch' : 'Create Branch'}</h1>
+        <PageHeading title={isEdit ? 'Edit Branch' : 'Create Branch'} />
         <p>
           <Link to="/admin/branches">Back to list</Link>
         </p>

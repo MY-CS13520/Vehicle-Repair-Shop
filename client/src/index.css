@@ -11,6 +11,19 @@
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
+  /* Pit Lane cream shell and amber accents.
+     These stay on the light palette (not flipped in the dark-scheme block)
+     so the admin command header never switches to a dark bar. */
+  --pit-bg: #f3f1ec;
+  --pit-surface: #f7f4ee;
+  --pit-surface-raised: #fffdf9;
+  --pit-ink: #1a1a1a;
+  --pit-ink-soft: #4f483f;
+  --pit-border: #ddd6c8;
+  --pit-amber: #7a4e00;
+  --pit-amber-line: #a67c1a;
+  --pit-amber-soft: #f4e4bc;
+
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;

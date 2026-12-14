@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import { Link } from 'react-router-dom'
 import useRealtime from '../realtime/useRealtime'
+import PageHeading from '../components/PageHeading'
 
 function BranchListPage() {
     const { token } = useAuth()
@@ -42,7 +43,7 @@ function BranchListPage() {
 
     return (
         <main>
-        <h1>Branches</h1>
+        <PageHeading title="Branches" />
         <p>
             <Link to="/admin/branches/new">Create branch</Link>
         </p>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import useRealtime from '../realtime/useRealtime'
+import PageHeading from '../components/PageHeading'
 
 function InvoiceListPage() {
     const { token, user } = useAuth()
@@ -64,7 +65,7 @@ function InvoiceListPage() {
 
     return (
         <main>
-        <h1>Invoices</h1>
+        <PageHeading title="Invoices" />
         {isAdmin ? (
           <div>
             <label htmlFor="region">Region</label>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import useRealtime from '../realtime/useRealtime'
+import PageHeading from '../components/PageHeading'
 
 function AttendanceReportPage() {
     const { token } = useAuth()
@@ -43,7 +44,7 @@ function AttendanceReportPage() {
     useRealtime(['attendance.changed'], load)
     return (
         <main>
-          <h1>Attendance</h1>
+          <PageHeading title="Attendance" />
           <div>
             <label htmlFor="from">From</label>
             <input

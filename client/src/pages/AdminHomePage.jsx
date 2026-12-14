@@ -3,6 +3,14 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import useRealtime from '../realtime/useRealtime'
+import PageHeading from '../components/PageHeading'
+
+const boardDate = new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+}).format(new Date())
 
 function AdminHomePage() {
     const { token } = useAuth()
@@ -67,7 +75,11 @@ function AdminHomePage() {
 
     return (
         <main>
-            <h1>Super Admin Home</h1>
+            <PageHeading
+                kicker="Pit board"
+                title="Pit Lane Command Center"
+                subtitle={boardDate}
+            />
             {loading ? <p>Loading...</p> : null}
             {error ? <p>{error}</p> : null}
             {!loading && !error ? (

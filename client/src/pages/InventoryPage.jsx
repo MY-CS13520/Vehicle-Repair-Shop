@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import useRealtime from '../realtime/useRealtime'
+import PageHeading from '../components/PageHeading'
 
 function InventoryPage() {
   const { token, user } = useAuth()
@@ -163,7 +164,7 @@ function InventoryPage() {
 
   return (
     <main>
-      <h1>Inventory</h1>
+      <PageHeading title="Inventory" />
       {isAdmin ? (
         <div>
           <label htmlFor="region">Region</label>

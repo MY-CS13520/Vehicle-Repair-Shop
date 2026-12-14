@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth} from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import useRealtime from '../realtime/useRealtime'
+import PageHeading from '../components/PageHeading'
 
 function BranchDetailPage() {
     const { id } = useParams()
@@ -58,7 +59,7 @@ function BranchDetailPage() {
 
     return (
         <main>
-        <h1>{branch.name}</h1>
+        <PageHeading title={branch.name} subtitle={`${branch.region} region`} />
         <p>
           <Link to="/admin/branches">Back to list</Link>
           {' · '}
